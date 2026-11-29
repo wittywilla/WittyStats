@@ -18,3 +18,9 @@ test('the dashboard opens as left, unless the settings choose a range or a view'
   assert.deepEqual(openWith(saved, { openOn: '7d', view: 'table', live: true }, ranges), { ...saved, range: '7d', view: 'table' })
   assert.equal(openWith(saved, { openOn: '90d', view: 'last', live: true }, ranges), saved, 'a range this server does not offer is ignored')
 })
+
+test('a request that never answers is given up on, so the page never stays on Loading', async () => {
+  const { within } = await import('../src/settings.ts')
+  await assert.rejects(within(new Promise(() => {}), 30), /no answer in time/)
+  assert.equal(await within(Promise.resolve(7), 1000), 7)
+})

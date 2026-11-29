@@ -12,7 +12,7 @@ import { StatsStore, type StreamState } from './store.ts'
 import type { Catalog, Host } from './types.ts'
 import { rangeName, seriesFor } from './views.ts'
 import { Card } from './Widget.tsx'
-import { DEFAULT_STATS_SETTINGS, SETTINGS_PATH, openWith, readSettings, type StatsSettings } from './settings.ts'
+import { DEFAULT_STATS_SETTINGS, SETTINGS_PATH, openWith, readSettings, within, type StatsSettings } from './settings.ts'
 import { PRESET_NAMES, WIDGET_BY_ID, allowed, availability, liveSections, type PresetId } from './widgets.ts'
 import './stats.css'
 
@@ -39,9 +39,9 @@ export function StatsPage({ host }: { host: Host }) {
     })
     store.reopen()
     void store.loadCatalog()
-    // If the settings can't be read, the dashboard opens as it was left.
-    Promise.resolve().then(() => host.request('GET', SETTINGS_PATH)).then((a) => { if (!gone) setSettings(readSettings(a)) }).catch(() => { if (!gone) setSettings(DEFAULT_STATS_SETTINGS) })
-    Promise.resolve().then(() => host.store.get(STORE_KEY)).then((raw) => { if (!gone) setSavedState(parseSaved(raw, !host.user.admin)) }).catch(() => { if (!gone) setSavedState(stock(!host.user.admin)) })
+    // If the settings can't be read, or don't come in time, the dashboard opens as it was left.
+    within(Promise.resolve().then(() => host.request('GET', SETTINGS_PATH))).then((a) => { if (!gone) setSettings(readSettings(a)) }).catch(() => { if (!gone) setSettings(DEFAULT_STATS_SETTINGS) })
+    within(Promise.resolve().then(() => host.store.get(STORE_KEY))).then((raw) => { if (!gone) setSavedState(parseSaved(raw, !host.user.admin)) }).catch(() => { if (!gone) setSavedState(stock(!host.user.admin)) })
     return () => { gone = true; off(); store.close() }
   }, [store, host])
 
@@ -390,3 +390,4 @@ function nextName(s: Saved) {
     if (!s.layouts.some((l) => l.name === n)) return n
   }
 }
+

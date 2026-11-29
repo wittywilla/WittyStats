@@ -26,3 +26,12 @@ export function openWith(saved: Saved, s: StatsSettings, ranges: string[]): Save
   if (s.view !== 'last' && s.view !== out.view) out = { ...out, view: s.view }
   return out
 }
+
+// within gives up on a request that hasn't answered in ms: the page goes on with what it has
+// rather than saying "Loading…" for ever.
+export function within<T>(p: Promise<T>, ms = 10_000): Promise<T> {
+  return new Promise<T>((done, fail) => {
+    const t = setTimeout(() => fail(new Error('no answer in time')), ms)
+    p.then((v) => { clearTimeout(t); done(v) }, (e) => { clearTimeout(t); fail(e) })
+  })
+}
