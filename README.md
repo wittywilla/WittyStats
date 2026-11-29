@@ -39,7 +39,7 @@ How to use it is in **Help** inside WittyMediaServer: see Server statistics.
 
 ## How to get it
 
-An admin adds it from the module store inside WittyMediaServer: **Settings → Modules**, then **Browse the store**, then **Add** beside WittyStats. The range this version fits is in `module.json`: WittyMediaServer 0.9.0-alpha through 0.9.x, module API 6. The server takes modules made for its own series only, so older servers can't use this version. How modules work on the server is in its [docs/MODULES.md](https://github.com/wittywilla/WittyMediaServer/blob/master/docs/MODULES.md).
+An admin adds it from the module store inside WittyMediaServer: **Settings → Module store**, then **Browse**, then **Install** beside WittyStats. The range this version fits is in `module.json`: WittyMediaServer 0.9.0-alpha through 0.9.x, module API 6. The server takes modules made for its own series only: this version is for 0.9 servers, and servers 0.8.x keep the 0.3.x line. How modules work on the server is in its [docs/MODULES.md](https://github.com/wittywilla/WittyMediaServer/blob/v0.9.0-alpha/docs/MODULES.md).
 
 The page appears as **Statistics** in the main menu.
 
@@ -68,7 +68,7 @@ npm run build:bundle
 That builds with WittyModule's one web builder (`kit/web/build-bundle.mjs`, from a WittyModule checkout beside this one, or `WITTYMODULE=<checkout>`), and makes one script and one stylesheet, as a server installs them. To check the manifest:
 
 ```bash
-go run github.com/wittywilla/wittymodule/cmd/wittymodule@v0.5.2 check .
+go run github.com/wittywilla/wittymodule/cmd/wittymodule@v0.6.0 check .
 ```
 
 ```bash
@@ -91,9 +91,9 @@ src/charts.tsx    the charts and tables
 src/Widget.tsx, StatsPage.tsx, Detail.tsx, Customise.tsx, parts.tsx, stats.css    the screen
 ```
 
-## Module API 5
+## Module API 6
 
-WittyStats 0.3.0 is built for module API 5 and carries `integration.json`. It asks for web host API 5 and SDUI catalogue revision 8, and claims no routes or hooks: Statistics is its SDUI page, drawn by every app, with the dashboard as its view `wittystats.dashboard` on the web and desktop apps. Its `register(host)` export returns nothing. It has no service and no database of its own: the numbers are the server's (`/api/system/metrics…`, and who may see them), and each person's layout is kept in the server's store for modules.
+WittyStats 0.4.0 is built for module API 6 and carries `integration.json`. It asks for web host API 5 and SDUI catalogue revision 8, and claims no routes or hooks: Statistics is its SDUI page, drawn by every app, with the dashboard as its view `wittystats.dashboard` on the web and desktop apps. Its `register(host)` export returns nothing. It has no service and no database of its own: the numbers are the server's (`/api/system/metrics…`, and who may see them), and each person's layout is kept in the server's store for modules.
 
 ## In every app: its server-driven UI
 
@@ -101,9 +101,9 @@ It carries its own `sdui.json`: **Statistics** (`wittystats`), its own menu entr
 
 **Stays in WittyStats' own code:** the dashboard on the web and desktop apps.
 
-The file is checked with `wittymodule check` and described in WittyMediaServer's [docs/SDUI-MODULES.md](https://github.com/wittywilla/WittyMediaServer/blob/master/docs/SDUI-MODULES.md).
+The file is checked with `wittymodule check` and described in WittyMediaServer's [docs/SDUI-MODULES.md](https://github.com/wittywilla/WittyMediaServer/blob/v0.9.0-alpha/docs/SDUI-MODULES.md).
 
-**Working on a Mac?** Start with WittyMediaServer's [MAC-START-HERE.md](https://github.com/wittywilla/WittyMediaServer/blob/v0.8.1-alpha/MAC-START-HERE.md): what to install, what to clone, and every Mac task in order: this module's is item 7.1 (wittywilla/WittyMediaServer#571).
+**Working on a Mac?** Start with WittyMediaServer's [MAC-START-HERE.md](https://github.com/wittywilla/WittyMediaServer/blob/v0.9.0-alpha/MAC-START-HERE.md): what to install, what to clone, and every Mac task in order: this module's is item 7.1 (wittywilla/WittyMediaServer#571).
 
 ## Licence
 
