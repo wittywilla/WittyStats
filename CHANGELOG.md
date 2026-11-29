@@ -2,6 +2,12 @@
 
 What changed in WittyStats, newest first.
 
+## 0.4.0
+
+### What's new
+
+- **Made for WittyMediaServer 0.9.** Module API 6, built with WittyModule 0.6.0, for servers 0.9.0-alpha to 0.9.x. Servers 0.8.x keep the 0.3.x line.
+
 ## 0.3.1
 
 ### What's new
