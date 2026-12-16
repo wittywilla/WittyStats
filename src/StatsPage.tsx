@@ -12,11 +12,10 @@ import { StatsStore, type StreamState } from './store.ts'
 import type { Catalog, Host } from './types.ts'
 import { rangeName, seriesFor } from './views.ts'
 import { Card } from './Widget.tsx'
-import { DEFAULT_STATS_SETTINGS, SETTINGS_PATH, openWith, readSettings, within, type StatsSettings } from './settings.ts'
+import { DEFAULT_STATS_SETTINGS, openWith, readSettings, within, type StatsSettings } from './settings.ts'
 import { PRESET_NAMES, WIDGET_BY_ID, allowed, availability, liveSections, type PresetId } from './widgets.ts'
 import './stats.css'
 
-const STORE_KEY = 'layouts'
 const SAVE_WAIT = 400
 
 const STREAM_WORDS: Record<StreamState, string> = {
@@ -40,8 +39,8 @@ export function StatsPage({ host }: { host: Host }) {
     store.reopen()
     void store.loadCatalog()
     // If the settings can't be read, or don't come in time, the dashboard opens as it was left.
-    within(Promise.resolve().then(() => host.request('GET', SETTINGS_PATH))).then((a) => { if (!gone) setSettings(readSettings(a)) }).catch(() => { if (!gone) setSettings(DEFAULT_STATS_SETTINGS) })
-    within(Promise.resolve().then(() => host.store.get(STORE_KEY))).then((raw) => { if (!gone) setSavedState(parseSaved(raw, !host.user.admin)) }).catch(() => { if (!gone) setSavedState(stock(!host.user.admin)) })
+    within(Promise.resolve().then(() => host.call('mySettings'))).then((a) => { if (!gone) setSettings(readSettings(a)) }).catch(() => { if (!gone) setSettings(DEFAULT_STATS_SETTINGS) })
+    within(Promise.resolve().then(() => host.call('getLayouts'))).then((raw) => { if (!gone) setSavedState(parseSaved(raw, !host.user.admin)) }).catch(() => { if (!gone) setSavedState(stock(!host.user.admin)) })
     return () => { gone = true; off(); store.close() }
   }, [store, host])
 
@@ -100,7 +99,7 @@ function Dashboard({ host, store, catalog, initial, live }: { host: Host; store:
     if (timer.current) { clearTimeout(timer.current); timer.current = null }
     if (!dirty.current) return
     dirty.current = false
-    Promise.resolve().then(() => host.store.set(STORE_KEY, serialize(latest.current))).catch(() => say('Your layout couldn’t be saved just now.'))
+    Promise.resolve().then(() => host.call('putLayouts', { body: serialize(latest.current) })).catch(() => say('Your layout couldn’t be saved just now.'))
   }, [host, say])
   useEffect(() => {
     window.addEventListener('pagehide', flushSave)
@@ -316,7 +315,6 @@ function Dashboard({ host, store, catalog, initial, live }: { host: Host; store:
           {STREAM_WORDS[stream] && <p className={'wst-live ' + stream} role="status"><i aria-hidden="true" />{STREAM_WORDS[stream]}</p>}
         </div>
         <div className="wst-head-actions" data-nav-group>
-          <a className="btn ghost sm wst-btn" href="/help/stats" target="_blank" rel="noreferrer">Help</a>
           {sections.length > 0 && <Btn small variant="ghost" icon={stream === 'paused' ? 'play' : 'pause'} label={stream === 'paused' ? 'Resume live numbers' : 'Pause live numbers'} act="pause" onClick={() => { store.setPaused(!store.isPaused) }}>{stream === 'paused' ? 'Resume' : 'Pause'}</Btn>}
           <Btn small variant={customising ? undefined : 'ghost'} icon="tune" label="Customise this screen" act="customise" pressed={customising} onClick={() => { focusAfter.current = customising ? '[data-wst-act=customise]' : '[data-wst-act=add]'; setCustomising((c) => !c) }}>Customise</Btn>
         </div>
@@ -371,7 +369,7 @@ function Dashboard({ host, store, catalog, initial, live }: { host: Host; store:
 
       <div className="wst-sr" aria-live="polite" role="status">{spoken}</div>
 
-      {detailDef && <Detail def={detailDef} store={store} range={saved.range} ranges={ranges} onRange={pickRange} onClose={() => setDetail(null)} onAnnounce={say} />}
+      {detailDef && <Detail def={detailDef} store={store} range={saved.range} ranges={ranges} onRange={pickRange} onClose={() => setDetail(null)} onAnnounce={say} onSave={host.save} />}
       {dialog === 'add' && <AddDialog catalog={catalog} on={on} onClose={closeDialog} onAdd={(id) => changeLayout((l) => addWidget(l, id), `${name(id)} added.`)} />}
       {dialog === 'new' && <NameDialog saved={saved} title="New layout" start={nextName(saved)} action="Create" onClose={closeDialog} onSave={(n) => { commit(createLayout(latest.current, n), `${n} created, as a copy of what was on screen.`); closeDialog() }} />}
       {dialog === 'rename' && <NameDialog saved={saved} title="Rename this layout" start={layout.name} except={layout.id} action="Rename" onClose={closeDialog} onSave={(n) => { commit(renameLayout(latest.current, layout.id, n), `Renamed to ${n}.`); closeDialog() }} />}

@@ -2,34 +2,8 @@
 // Copyright (C) 2026 WittyWilla and contributors
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { FrameReader, retryWait } from '../src/frames.ts'
 import { buildView } from '../src/views.ts'
 import { WIDGETS } from '../src/widgets.ts'
-
-const enc = new TextEncoder()
-
-test('frames come out whole, wherever the pieces end', () => {
-  const r = new FrameReader()
-  assert.deepEqual(r.push(enc.encode('event: sample\ndata: {"a"')), [])
-  assert.deepEqual(r.push(enc.encode(':1}\n\nevent: sample\ndata: 2\n\n: only a comment\n\n')), [{ event: 'sample', data: '{"a":1}' }, { event: 'sample', data: '2' }])
-})
-
-test('a character split across two pieces survives', () => {
-  const r = new FrameReader()
-  const bytes = enc.encode('data: é\n\n')
-  assert.deepEqual(r.push(bytes.slice(0, 7)), [])
-  assert.deepEqual(r.push(bytes.slice(7)), [{ event: 'message', data: 'é' }])
-})
-
-test('Windows line ends work too', () => {
-  const r = new FrameReader()
-  assert.deepEqual(r.push(enc.encode('event: x\r\ndata: y\r\n\r\n')), [{ event: 'x', data: 'y' }])
-})
-
-test('the wait before trying again grows, to a limit', () => {
-  const waits = [0, 1, 2, 3, 4, 5, 6, 20].map(retryWait)
-  assert.deepEqual(waits, [1000, 2000, 4000, 8000, 16000, 30000, 30000, 30000])
-})
 
 // ---------------------------------------------------------------- every widget, every state
 

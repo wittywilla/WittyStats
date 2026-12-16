@@ -2,6 +2,10 @@
 
 What changed in WittyStats, newest first.
 
+## 0.5.0
+
+Ported to module API 7, in Rust, for servers 0.10.0-alpha and newer. The statistics page is a view of its own that asks the module's routes through the view bridge, as the person looking. The server still measures the numbers and decides who sees what (the new stats.read capability). Live numbers are asked for every two seconds while the page is showing and live numbers are on, and not at all while it is hidden or paused. Each person's layouts (up to 8) are kept in the module's store, and your time range, view and live numbers are settings of your own. Files you save (CSV, JSON) go through the app. Layouts saved by the 0.9 version are not carried over.
+
 ## 0.4.0
 
 ### What's new

@@ -1,9 +1,58 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 /* Copyright (C) 2026 WittyWilla and contributors */
-/* WittyStats. Tokens only, and every class prefixed wst-: the module brings no colour or size of
-   its own apart from how it mixes the theme's. Charts take their colours from the theme:
-   series 1 is the theme's accent, and series 2 and 3 turn its hue, held to a lightness and
-   strength that stay legible on the theme's surface. */
+/* WittyStats. The page runs in a frame of its own, so it brings what the app's pages have: first
+   the theme's tokens with values to fall back on (the app's own replace them, see applyTheme), then
+   the few parts the page uses (buttons, chips, dialogs, tables), then the page. No file, picture or
+   font comes from outside, and there is no inline style in the page. */
+:root {
+  --bg: #121318; --bg-2: #1a1c22; --bg-3: #23262e; --bg-4: #2e323c;
+  --fg: #f1f2f5; --fg-2: #b9bcc6; --fg-3: #8d91a0;
+  --border: rgba(255, 255, 255, .1); --border-strong: rgba(255, 255, 255, .2); --hover: rgba(255, 255, 255, .08);
+  --accent: #8b6cff; --accent-text: #b4a0ff; --accent-fg: #ffffff;
+  --ok: #4cc38a; --warn: #e5a73a; --danger: #ff6b6b;
+  --sp-1: .25rem; --sp-2: .5rem; --sp-3: .75rem; --sp-4: 1rem; --sp-5: 1.25rem; --sp-6: 1.5rem; --sp-8: 2rem;
+  --text-2xs: .6875rem; --text-xs: .75rem; --text-sm: .8125rem; --text-md: .9375rem; --text-lg: 1.125rem; --text-3xl: 2rem;
+  --page-title: 1.75rem; --weight-heading: 700; --tracking-display: -.02em; --tracking-heading: -.01em;
+  --leading-tight: 1.15; --leading-snug: 1.35;
+  --r-xs: .25rem; --r-sm: .375rem; --r-md: .5rem; --r-lg: .75rem; --r-full: 999px;
+  --control-h: 2.5rem; --control-h-sm: 2rem; --z-sticky: 20;
+  --focus: #ffffff; --focus-width: 2px; --focus-offset: 2px;
+  --ease-standard: cubic-bezier(.2, 0, 0, 1); --e-2: 0 8px 24px rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}
+:root[data-mode=light] {
+  --bg: #f6f6f8; --bg-2: #ffffff; --bg-3: #eceef2; --bg-4: #e1e4ea;
+  --fg: #16181d; --fg-2: #494d59; --fg-3: #6b7080;
+  --border: rgba(0, 0, 0, .12); --border-strong: rgba(0, 0, 0, .24); --hover: rgba(0, 0, 0, .06);
+  --accent: #6a4cf0; --accent-text: #5a3de0; --accent-fg: #ffffff;
+  --ok: #1f8f5c; --warn: #a56a00; --danger: #c93b3b;
+  --focus: #16181d; --e-2: 0 8px 24px rgba(0, 0, 0, .18);
+  color-scheme: light;
+}
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: var(--text-md)/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { padding: var(--sp-4); }
+:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
+:where(.btn) { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--control-h); padding: 0 var(--sp-4); border-radius: var(--r-md); border: 1px solid var(--border); background: var(--bg-3); color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; }
+:where(.btn:hover) { background: var(--bg-4); }
+:where(.btn.primary) { background: var(--accent); border-color: transparent; color: var(--accent-fg); }
+:where(.btn.ghost) { background: transparent; border-color: transparent; }
+:where(.btn.ghost:hover) { background: var(--hover); }
+:where(.btn.danger) { background: var(--danger); border-color: transparent; color: #fff; }
+:where(.btn.sm) { min-height: var(--control-h-sm); padding: 0 var(--sp-3); font-size: var(--text-sm); }
+:where(.btn.square) { width: var(--control-h-sm); padding: 0; }
+:where(.chips) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+:where(.chip) { display: inline-flex; align-items: center; min-height: var(--control-h-sm); padding: 0 var(--sp-3); border-radius: var(--r-full); border: 1px solid var(--border); background: var(--bg-3); color: var(--fg-2); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+:where(.chip:hover) { background: var(--bg-4); }
+:where(.chip.active) { background: var(--accent); border-color: transparent; color: var(--accent-fg); }
+:where(.input) { min-height: var(--control-h-sm); padding: 0 var(--sp-3); border-radius: var(--r-md); border: 1px solid var(--border-strong); background: var(--bg); color: var(--fg); font: inherit; }
+:where(.modal-backdrop) { position: fixed; inset: 0; z-index: calc(var(--z-sticky) + 20); display: grid; place-items: center; padding: var(--sp-4); background: rgba(0, 0, 0, .6); }
+:where(.modal) { display: grid; gap: var(--sp-3); width: min(34rem, 100%); max-height: calc(100vh - 2rem); overflow: auto; padding: var(--sp-6); border-radius: var(--r-lg); border: 1px solid var(--border-strong); background: var(--bg-2); color: var(--fg); box-shadow: var(--e-2); }
+:where(.modal .actions) { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
+:where(.ui-table) { border-collapse: collapse; width: 100%; font-size: var(--text-sm); }
+:where(.ui-table th, .ui-table td) { padding: var(--sp-1) var(--sp-3); text-align: left; border-bottom: 1px solid var(--border); }
+:where(.ui-table th) { color: var(--fg-3); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
 .wst-page, .wst-dialog {
   --wst-s1: var(--accent-text);
   --wst-s2: var(--fg-2);
@@ -24,10 +73,6 @@
   }
 }
 
-/* A dashboard needs more room than a settings page's column. Only while this page is in it. */
-.set-shell:has(.wst-page) { max-width: none; grid-template-columns: minmax(0, 1fr); }
-.set-shell:has(.wst-page) .set-nav { display: none; }
-.set-shell:has(.wst-page) .set-back { display: block; margin-bottom: var(--sp-2); }
 
 .wst-page { min-width: 0; color: var(--fg); }
 .wst-title { margin: 0; font-size: var(--page-title); font-weight: var(--weight-heading); letter-spacing: var(--tracking-display); line-height: var(--leading-tight); }

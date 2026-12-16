@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 WittyWilla and contributors
-// CSV and JSON of what's on screen. Everything is made in the browser from what it already
-// holds, so an export asks the server for nothing.
+// CSV and JSON of what's on screen. Everything is made here from what the page already holds,
+// so an export asks the server for nothing; the app saves the file (witty.save).
 import { UNIT_NAMES, type Kind } from './format.ts'
 
 export type Cell = string | number | boolean | null | undefined
