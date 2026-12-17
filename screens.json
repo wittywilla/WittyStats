@@ -87,7 +87,8 @@
                 "limit": 20
               }
             }
-          ]
+          ],
+          "emptyText": "Nothing to show yet: figures appear once something has been watched."
         }
       ]
     }
