@@ -68,3 +68,13 @@ export function fileName(id: string, ext: string, at: Date) {
   const stamp = at.toISOString().slice(0, 16).replace(/[:T]/g, '-')
   return `wittystats-${id.replace(/[^a-z0-9-]/gi, '')}-${stamp}.${ext}`
 }
+
+export type Made = { name: string; type: string; text: string }
+
+/** The file for one of a widget's tables, as the app is handed it to save: this page can't download. */
+export function makeExport(kind: 'csv' | 'json', id: string, title: string, tables: Table[], at: Date, range?: string): Made {
+  const name = fileName(id, kind, at)
+  return kind === 'csv'
+    ? { name, type: 'text/csv; charset=utf-8', text: tablesToCsv(tables) }
+    : { name, type: 'application/json', text: tablesToJson(title, tables, at, range) }
+}

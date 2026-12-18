@@ -86,8 +86,10 @@ test('src/witty.js is the SDK bridge, which has save, and every file the page ma
   const bridge = read('src/witty.js')
   assert.ok(/params:\s*hello\.params/.test(bridge) && /ask\('save'/.test(bridge), 'a bridge with witty.params and witty.save')
   assert.match(read('src/host.ts'), /b\.save\(/)
-  assert.match(read('src/Detail.tsx'), /onSave\(name, 'text\/csv; charset=utf-8'/)
-  assert.match(read('src/Detail.tsx'), /onSave\(name, 'application\/json'/)
+  assert.match(read('src/Detail.tsx'), /makeExport\(kind, /)
+  assert.match(read('src/Detail.tsx'), /onSave\(file\.name, file\.type, file\.text\)/)
+  assert.match(read('src/exports.ts'), /type: 'text\/csv; charset=utf-8'/)
+  assert.match(read('src/exports.ts'), /type: 'application\/json'/)
   // What the bridge accepts of a name and a type, so a file the page names is never refused.
   const schema = JSON.parse(readFileSync(join(root, 'scripts/save-rules.json'), 'utf8'))
   assert.match('wittystats-cpu-2026-12-16-09-30.csv', new RegExp(schema.name))

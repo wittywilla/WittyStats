@@ -3,6 +3,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { buildView } from '../src/views.ts'
+import { readFileSync } from 'node:fs'
+import { makeExport } from '../src/exports.ts'
+import { hostOf } from '../src/host.ts'
 import { WIDGETS } from '../src/widgets.ts'
 
 // ---------------------------------------------------------------- every widget, every state
@@ -180,4 +183,37 @@ test('a drive\'s health is words, and nothing until it is known', () => {
   const notChecked = view([{ mount: 'C:\\', checked: false, lines: [], note: 'Needs rights.' }])
   assert.match(notChecked.items[0].sub, /not checked/)
   assert.equal(notChecked.tables[0].rows[0].health, 'Needs rights.')
+})
+
+// ---------------------------------------------------------------- the files a widget saves (STA-044)
+
+const rules = JSON.parse(readFileSync(new URL('../scripts/save-rules.json', import.meta.url), 'utf8'))
+
+test('every widget\u2019s CSV and JSON is a file the app will accept, made in the page', () => {
+  const at = new Date(Date.UTC(2026, 11, 18, 9, 30))
+  for (const w of WIDGETS) {
+    const { view } = buildView(w.id, ctx(), true)
+    for (const kind of ['csv', 'json']) {
+      const f = makeExport(kind, w.id, w.title, view.tables, at, 'the last hour')
+      assert.match(f.name, new RegExp(rules.name), `${w.id} ${kind}: name`)
+      assert.match(f.type, new RegExp(rules.type), `${w.id} ${kind}: type`)
+      assert.ok(f.text.length > 20, `${w.id} ${kind}: has content`)
+      if (kind === 'csv') assert.ok(f.text.startsWith('\ufeff') && f.text.endsWith('\r\n'), `${w.id}: a CSV with a byte order mark and line ends`)
+      else {
+        const j = JSON.parse(f.text)
+        assert.equal(j.title, w.title)
+        assert.equal(j.tables.length, view.tables.length, `${w.id}: every table is in the JSON`)
+      }
+    }
+  }
+})
+
+test('the file goes to the app as it was made, and what the app says comes back', async () => {
+  const seen = []
+  const answers = [{ saved: true }, { saved: false }]
+  const host = hostOf({ hello: { person: { admin: true } }, call: async () => ({}), save: async (...a) => { seen.push(a); return answers.shift() } })
+  const f = makeExport('csv', 'cpu', 'Processor', buildView('cpu', ctx(), true).view.tables, new Date(0))
+  assert.deepEqual(await host.save(f.name, f.type, f.text), { saved: true })
+  assert.deepEqual(await host.save(f.name, f.type, f.text), { saved: false }, 'a person who cancels is told so')
+  assert.deepEqual(seen[0], [f.name, f.type, f.text])
 })

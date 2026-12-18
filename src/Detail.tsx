@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 WittyWilla and contributors
 import { useEffect } from 'react'
-import { fileName, tablesToCsv, tablesToJson } from './exports.ts'
+import { makeExport } from './exports.ts'
 import { Btn, Dialog } from './parts.tsx'
 import type { StatsStore } from './store.ts'
 import { rangeName, rangeWords, seriesFor } from './views.ts'
@@ -20,11 +20,10 @@ export function Detail({ def, store, range, ranges, onRange, onClose, onAnnounce
   const save = (kind: 'csv' | 'json') => {
     if (!tables.length) { onAnnounce('There’s nothing to export yet.'); return }
     const at = new Date()
-    const name = fileName(def.id, kind, at)
     // The file is made here, from what is on screen, and the app saves it: this page can't download.
-    const made = kind === 'csv'
-      ? onSave(name, 'text/csv; charset=utf-8', tablesToCsv(tables))
-      : onSave(name, 'application/json', tablesToJson(def.title, tables, at, usesHistory ? rangeWords(range) : undefined))
+    const file = makeExport(kind, def.id, def.title, tables, at, usesHistory ? rangeWords(range) : undefined)
+    const name = file.name
+    const made = onSave(file.name, file.type, file.text)
     made.then((r) => onAnnounce(r.saved ? `${name} saved.` : `${name} wasn’t saved.`), () => onAnnounce(`${name} couldn’t be saved.`))
   }
   return (
