@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 WittyWilla and contributors
-// WittyStats' settings (sdui.json, "settings"): each profile's own, drawn by every app's Settings
-// under Modules and read here through the server's module settings route.
+// WittyStats' settings (settings.json): each person's own, drawn by every app's Settings under
+// Modules and read here through the module's route mySettings (the Host API's getSettings).
 import type { Saved, ViewKind } from './layout.ts'
 
 export type StatsSettings = { openOn: string; view: 'last' | ViewKind; live: boolean }
 export const DEFAULT_STATS_SETTINGS: StatsSettings = { openOn: 'last', view: 'last', live: true }
-export const SETTINGS_PATH = '/sdui/modules/wittystats/settings'
 
 /** The settings in an answer from the module settings route, with anything odd left at its default. */
 export function readSettings(answer: unknown): StatsSettings {

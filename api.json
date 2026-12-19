@@ -1,0 +1,586 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "WittyStats",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/stats": {
+      "get": {
+        "operationId": "statsCatalog",
+        "summary": "What the server can show this person: sections, series and ranges.",
+        "description": "The Host API's getStatsCatalog, for the person asking. A person the server's owner doesn't let see statistics gets access.visible false and nothing else.",
+        "x-witty-auth": "user",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsCatalog"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/stats/now": {
+      "get": {
+        "operationId": "statsNow",
+        "summary": "One reading of the state of things.",
+        "description": "The Host API's getStatsNow. The page asks every two seconds while it is showing and live numbers are on.",
+        "x-witty-auth": "user",
+        "parameters": [
+          {
+            "name": "sections",
+            "in": "query",
+            "required": false,
+            "description": "The section ids wanted, separated by commas. Every section the person may have when left out.",
+            "schema": {
+              "type": "string",
+              "maxLength": 400
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsNow"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/stats/history": {
+      "get": {
+        "operationId": "statsHistory",
+        "summary": "Past readings for charts. Only for a person with the whole machine.",
+        "description": "The Host API's getStatsHistory.",
+        "x-witty-auth": "admin",
+        "parameters": [
+          {
+            "name": "range",
+            "in": "query",
+            "required": true,
+            "description": "15m, 1h, 6h, 24h, 7d, 30d or 90d.",
+            "schema": {
+              "type": "string",
+              "maxLength": 400
+            }
+          },
+          {
+            "name": "series",
+            "in": "query",
+            "required": false,
+            "description": "The series wanted, separated by commas. Every series when left out.",
+            "schema": {
+              "type": "string",
+              "maxLength": 400
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsHistory"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/stats/drives": {
+      "get": {
+        "operationId": "statsDrives",
+        "summary": "What each disk says about its own health. Only for a person with the whole machine.",
+        "description": "The Host API's getStatsDrives.",
+        "x-witty-auth": "admin",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsDrives"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/stats/report": {
+      "get": {
+        "operationId": "statsReport",
+        "summary": "The libraries, what is in them and what has gone on.",
+        "description": "The Host API's getStatsReport. The whole of it for a person with the whole machine; for anyone else the libraries they may open and what they have watched.",
+        "x-witty-auth": "user",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsReport"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/settings": {
+      "get": {
+        "operationId": "mySettings",
+        "summary": "What this person has set for themselves: time range, show as, live numbers.",
+        "x-witty-auth": "user",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MySettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/layouts": {
+      "get": {
+        "operationId": "getLayouts",
+        "summary": "This person's layouts as they were saved, or an empty object when none were.",
+        "x-witty-auth": "user",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Layouts"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putLayouts",
+        "summary": "Keeps this person's layouts, up to 8, within 10 KB.",
+        "description": "Refused with 400 when over a limit: more than 8 layouts, a name over 40 characters or one that repeats another without regard to case, an id that isn't l and digits, more than 200 widgets in one layout, or more than 10 KB written out.",
+        "x-witty-auth": "user",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Layouts"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saved"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "Problem": {
+        "description": "What went wrong.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "required": [
+          "title",
+          "status",
+          "code"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      },
+      "StatsCatalog": {
+        "type": "object",
+        "required": [
+          "access",
+          "sections",
+          "series",
+          "ranges",
+          "everySec"
+        ],
+        "properties": {
+          "access": {
+            "type": "object",
+            "required": [
+              "visible",
+              "full"
+            ],
+            "properties": {
+              "visible": {
+                "type": "boolean"
+              },
+              "full": {
+                "type": "boolean"
+              }
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "title",
+                "available"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "why": {
+                  "type": "string"
+                },
+                "full": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ranges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "everySec": {
+            "type": "integer"
+          }
+        }
+      },
+      "StatsNow": {
+        "type": "object",
+        "required": [
+          "time"
+        ],
+        "properties": {
+          "time": {
+            "type": "integer"
+          }
+        },
+        "description": "Each section that was asked for and may be had, as the Host API's StatsNow says."
+      },
+      "StatsHistory": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "stepSec",
+          "times",
+          "series"
+        ],
+        "properties": {
+          "from": {
+            "type": "integer"
+          },
+          "to": {
+            "type": "integer"
+          },
+          "stepSec": {
+            "type": "integer"
+          },
+          "times": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "series": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "peak": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      "StatsDrives": {
+        "type": "object",
+        "required": [
+          "drives"
+        ],
+        "properties": {
+          "drives": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "mount",
+                "checked",
+                "lines"
+              ],
+              "properties": {
+                "mount": {
+                  "type": "string"
+                },
+                "checked": {
+                  "type": "boolean"
+                },
+                "bad": {
+                  "type": "boolean"
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "note": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "StatsReport": {
+        "type": "object",
+        "required": [
+          "generatedAt",
+          "libraries",
+          "byType",
+          "codecs",
+          "resolutions",
+          "mostWatched"
+        ],
+        "properties": {
+          "generatedAt": {
+            "type": "integer"
+          },
+          "libraries": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "byType": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "codecs": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "resolutions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "mostWatched": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "description": "As the Host API's StatsReport says."
+      },
+      "MySettings": {
+        "type": "object",
+        "required": [
+          "values"
+        ],
+        "properties": {
+          "values": {
+            "type": "object",
+            "properties": {
+              "openOn": {
+                "type": "string"
+              },
+              "view": {
+                "type": "string"
+              },
+              "live": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "Layouts": {
+        "type": "object",
+        "description": "The stored form: v 1, a (the layout on screen), r (the time range), g (c for charts or t for tables) and l (the layouts: i the id, n the name, w the widgets as id:width:height, with :t for a table). An empty object when nothing was saved.",
+        "properties": {
+          "v": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1
+          },
+          "a": {
+            "type": "string",
+            "pattern": "^l[0-9]{1,4}$"
+          },
+          "r": {
+            "type": "string",
+            "pattern": "^[0-9]{1,3}[mhd]$"
+          },
+          "g": {
+            "enum": [
+              "c",
+              "t"
+            ]
+          },
+          "l": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "required": [
+                "i",
+                "n",
+                "w"
+              ],
+              "properties": {
+                "i": {
+                  "type": "string",
+                  "pattern": "^l[0-9]{1,4}$"
+                },
+                "n": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "w": {
+                  "type": "array",
+                  "maxItems": 200,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Saved": {
+        "type": "object",
+        "required": [
+          "saved"
+        ],
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,19 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 WittyWilla and contributors
-// What the module is given, and the answers it reads. The shapes are the server's: Go types in
-// internal/server/api_metrics.go, internal/server/streams_live.go and internal/metrics.
+// What the module is given, and the answers it reads. The shapes are the Host API's statistics
+// calls (schemas/7/host-api.json, Stats*), which keep the names the server's own routes use.
 
-// The one thing a page gets from the app. `token` and `base` are optional: without them the
-// stream is opened on the page's own address with its cookies.
+// The one thing the page gets from the app: the view bridge, in the few parts it uses. Every call
+// goes to this module's own routes (api.json) and is made as the person looking.
 export type Host = {
-  request: <T = unknown>(method: string, path: string, body?: unknown) => Promise<T>
+  call: <T = unknown>(operation: string, args?: { query?: Record<string, string | number | boolean>; body?: unknown }) => Promise<T>
   user: { admin: boolean }
-  store: {
-    get: (key: string) => unknown | Promise<unknown>
-    set: (key: string, value: unknown) => unknown | Promise<unknown>
-  }
-  token?: () => string
-  base?: () => string
+  /** Saves a file made here, for the person looking: a view's frame can't download. */
+  save: (name: string, type: string, text: string) => Promise<{ saved: boolean }>
 }
 
 export type Access = { visible: boolean; full: boolean }
@@ -57,7 +53,7 @@ export type ReportCount = { name: string; items: number; bytes: number }
 export type DriveHealth = { mount: string; checked: boolean; bad?: boolean; lines: string[]; note?: string }
 export type Report = {
   generatedAt: number
-  drives?: DriveHealth[] // from its own address, added here by the store
+  drives?: DriveHealth[] // from getStatsDrives, added here by the store
   libraries: { id: number; name: string; type: string; items: number; bytes: number; missing: number; lastScanAt?: number }[]
   byType: ReportCount[]
   codecs: ReportCount[]
