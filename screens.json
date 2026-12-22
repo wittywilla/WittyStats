@@ -1,0 +1,154 @@
+{
+  "$schema": "https://schemas.wittymediaserver.com/sdui/9/module-ui.json",
+  "sdui": 9,
+  "module": "wittystats",
+  "theme": {
+    "label": "Statistics"
+  },
+  "sources": [
+    {
+      "type": "wittystats.now",
+      "label": "Live figures",
+      "description": "The server's figures now, asked for again every two seconds while showing, with pause and resume. Nothing for a person who may not see statistics.",
+      "icon": "chart",
+      "yields": [
+        "view"
+      ],
+      "cardStyle": "tile",
+      "paged": false,
+      "title": "Right now"
+    }
+  ],
+  "commands": [
+    {
+      "op": "wittystats:live.pause",
+      "label": "Pause live numbers",
+      "description": "Stops reading the live figures for this person."
+    },
+    {
+      "op": "wittystats:live.resume",
+      "label": "Resume live numbers",
+      "description": "Reads the live figures again for this person."
+    }
+  ],
+  "pages": [
+    {
+      "id": "wittystats",
+      "kind": "custom",
+      "title": "Statistics",
+      "icon": "chart",
+      "description": "The server and what has been watched: the page you arrange yourself where the app can show module views, and the server's figures and the most watched elsewhere.",
+      "sections": [
+        {
+          "id": "intro",
+          "component": "Text",
+          "props": {
+            "text": "Server figures and what has been watched. Arrange the page to your liking."
+          }
+        },
+        {
+          "id": "dashboard",
+          "component": "NativeView",
+          "props": {
+            "view": "wittystats.stats"
+          },
+          "children": [
+            {
+              "id": "live",
+              "component": "List",
+              "props": {
+                "title": "Right now",
+                "focusable": true,
+                "empty": "message",
+                "emptyText": "Live numbers aren't available to this account."
+              },
+              "source": {
+                "type": "wittystats.now"
+              }
+            },
+            {
+              "id": "figures",
+              "component": "WidgetGrid",
+              "props": {
+                "columns": 4
+              },
+              "children": [
+                {
+                  "id": "server",
+                  "component": "Widget",
+                  "props": {
+                    "kind": "serverStatus",
+                    "title": "Server",
+                    "x": 0,
+                    "y": 0,
+                    "w": 2,
+                    "h": 1
+                  }
+                },
+                {
+                  "id": "time",
+                  "component": "Widget",
+                  "props": {
+                    "kind": "stats",
+                    "title": "Time in each library",
+                    "x": 2,
+                    "y": 0,
+                    "w": 2,
+                    "h": 1
+                  },
+                  "source": {
+                    "type": "statistics",
+                    "stat": "libraries",
+                    "period": "month",
+                    "limit": 6
+                  }
+                }
+              ]
+            },
+            {
+              "id": "titles",
+              "component": "Shelf",
+              "props": {
+                "title": "Most watched this month",
+                "seeAll": "never"
+              },
+              "source": {
+                "type": "statistics",
+                "stat": "titles",
+                "period": "month",
+                "limit": 20
+              }
+            },
+            {
+              "id": "shows",
+              "component": "Shelf",
+              "props": {
+                "title": "Most watched shows this year",
+                "seeAll": "never"
+              },
+              "source": {
+                "type": "statistics",
+                "stat": "shows",
+                "period": "year",
+                "limit": 20
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "navigation": [
+    {
+      "id": "wittystats",
+      "label": "Statistics",
+      "icon": "chart",
+      "type": "page",
+      "page": "wittystats",
+      "placement": {
+        "phone": "more",
+        "tv": "more"
+      }
+    }
+  ]
+}

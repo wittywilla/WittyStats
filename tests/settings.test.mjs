@@ -7,7 +7,7 @@ import { DEFAULT_STATS_SETTINGS, openWith, readSettings } from '../src/settings.
 const saved = { active: 'a', layouts: [], range: '1h', view: 'chart' }
 const ranges = ['15m', '1h', '24h', '7d']
 
-test('settings are read from the module settings answer, oddities left at their defaults', () => {
+test('settings are read from what the bridge answers, oddities left at their defaults', () => {
   assert.deepEqual(readSettings({ values: { openOn: '24h', view: 'table', live: false } }), { openOn: '24h', view: 'table', live: false })
   assert.deepEqual(readSettings({ values: { openOn: 3, view: 'pie' } }), DEFAULT_STATS_SETTINGS)
   assert.deepEqual(readSettings(null), DEFAULT_STATS_SETTINGS)

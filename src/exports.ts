@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 WittyWilla and contributors
-// CSV and JSON of what's on screen. Everything is made in the browser from what it already
-// holds, so an export asks the server for nothing.
+// CSV and JSON of what's on screen. Everything is made here from what the page already holds,
+// so an export asks the server for nothing; the app saves the file (witty.save).
 import { UNIT_NAMES, type Kind } from './format.ts'
 
 export type Cell = string | number | boolean | null | undefined
@@ -67,4 +67,14 @@ export function tablesToJson(title: string, tables: Table[], exportedAt: Date, r
 export function fileName(id: string, ext: string, at: Date) {
   const stamp = at.toISOString().slice(0, 16).replace(/[:T]/g, '-')
   return `wittystats-${id.replace(/[^a-z0-9-]/gi, '')}-${stamp}.${ext}`
+}
+
+export type Made = { name: string; type: string; text: string }
+
+/** The file for one of a widget's tables, as the app is handed it to save: this page can't download. */
+export function makeExport(kind: 'csv' | 'json', id: string, title: string, tables: Table[], at: Date, range?: string): Made {
+  const name = fileName(id, kind, at)
+  return kind === 'csv'
+    ? { name, type: 'text/csv; charset=utf-8', text: tablesToCsv(tables) }
+    : { name, type: 'application/json', text: tablesToJson(title, tables, at, range) }
 }
