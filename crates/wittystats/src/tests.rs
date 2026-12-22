@@ -368,3 +368,23 @@ fn the_page_has_a_view_and_something_for_apps_that_have_none() {
     assert_eq!(screens["navigation"][0]["page"], "wittystats");
     assert_eq!(screens["navigation"][0]["placement"], json!({"phone": "more", "tv": "more"}));
 }
+
+#[tokio::test]
+async fn live_figures_say_when_to_ask_again_pause_and_are_nothing_for_those_refused() {
+    use crate::live;
+    let watching = live::Watching::default();
+    let s = Fake::as_person("7");
+    let live = live::do_source(&s, &watching).await.unwrap();
+    assert_eq!(live.refresh_sec, Some(2));
+    assert_eq!(live.items[0]["action"]["op"], "wittystats:live.pause");
+    live::do_pause(&s, true).await.unwrap();
+    let paused = live::do_source(&s, &watching).await.unwrap();
+    assert_eq!(paused.refresh_sec, None, "nothing is asked while paused");
+    assert_eq!(paused.items[0]["action"]["op"], "wittystats:live.resume");
+    live::do_pause(&s, false).await.unwrap();
+    assert_eq!(live::do_source(&s, &watching).await.unwrap().refresh_sec, Some(2));
+    let no = Fake { refuse: true, ..Fake::as_person("8") };
+    let none = live::do_source(&no, &watching).await.unwrap();
+    assert!(none.items.is_empty() && none.refresh_sec.is_none());
+    assert_eq!([0, 1, 2, 3, 4, 5, 9].map(live::retry_wait), [1, 2, 4, 8, 16, 30, 30]);
+}

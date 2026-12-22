@@ -24,6 +24,7 @@
 
 mod host;
 mod layouts;
+mod live;
 mod routes;
 #[cfg(test)]
 mod tests;
@@ -31,5 +32,12 @@ mod tests;
 // One thread is enough for work that is mostly waiting, and it keeps the module small.
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> std::process::ExitCode {
-    witty::Module::new().event(witty::events::USER_DELETED, routes::user_deleted).routes(routes::router()).run().await
+    witty::Module::new()
+        .event(witty::events::USER_DELETED, routes::user_deleted)
+        .routes(routes::router())
+        .source(live::NOW, live::source)
+        .command("live.pause", live::pause)
+        .command("live.resume", live::resume)
+        .run()
+        .await
 }

@@ -5,6 +5,32 @@
   "theme": {
     "label": "Statistics"
   },
+  "sources": [
+    {
+      "type": "wittystats.now",
+      "label": "Live figures",
+      "description": "The server's figures now, asked for again every two seconds while showing, with pause and resume. Nothing for a person who may not see statistics.",
+      "icon": "chart",
+      "yields": [
+        "view"
+      ],
+      "cardStyle": "tile",
+      "paged": false,
+      "title": "Right now"
+    }
+  ],
+  "commands": [
+    {
+      "op": "wittystats:live.pause",
+      "label": "Pause live numbers",
+      "description": "Stops reading the live figures for this person."
+    },
+    {
+      "op": "wittystats:live.resume",
+      "label": "Resume live numbers",
+      "description": "Reads the live figures again for this person."
+    }
+  ],
   "pages": [
     {
       "id": "wittystats",
@@ -27,6 +53,19 @@
             "view": "wittystats.stats"
           },
           "children": [
+            {
+              "id": "live",
+              "component": "List",
+              "props": {
+                "title": "Right now",
+                "focusable": true,
+                "empty": "message",
+                "emptyText": "Live numbers aren't available to this account."
+              },
+              "source": {
+                "type": "wittystats.now"
+              }
+            },
             {
               "id": "figures",
               "component": "WidgetGrid",

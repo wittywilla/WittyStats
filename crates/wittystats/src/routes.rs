@@ -83,7 +83,10 @@ pub async fn do_put_layouts<S: Server>(s: &S, body: Value) -> Result<Json<Value>
 /// `user.deleted`: forgets that person's layouts.
 pub async fn do_user_deleted<S: Server>(s: &S, data: &Value) -> Result<(), Problem> {
     match data["user"].as_str().filter(|u| !u.is_empty()) {
-        Some(user) => s.forget(&layouts::key(user)).await,
+        Some(user) => {
+            crate::live::do_forget(s, user).await?;
+            s.forget(&layouts::key(user)).await
+        }
         None => Ok(()),
     }
 }
