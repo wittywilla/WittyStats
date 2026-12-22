@@ -15,6 +15,7 @@ export type Slice = 'catalog' | 'now' | 'report' | 'history' | 'stream'
 const MINUTE = 60000
 const DRIVES_EVERY = 10 * MINUTE
 const EVERY = 2000 // between readings; the catalogue's everySec can only make it longer
+const QUIET = 15000 // a reading not answered by now is given up on, and shown as retrying
 const KEEP = 150 // five minutes of readings, for the end of a chart
 
 /** The HTTP status of a failed call: the bridge's error carries the problem the module answered with. */
@@ -22,6 +23,14 @@ export const statusOf = (e: unknown) => (e as { problem?: { status?: number } } 
 
 /** How long before trying again: it grows, up to half a minute, so a server having a bad time isn't pestered. */
 export const retryWait = (attempt: number) => Math.min(30000, 1000 * 2 ** Math.min(attempt, 5))
+
+// The answer, or a failure once it has been quiet too long. A late answer is ignored.
+function answered<T>(call: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const quiet = setTimeout(() => reject(new Error('no answer')), ms)
+    call.then(resolve, reject).finally(() => clearTimeout(quiet))
+  })
+}
 
 // The numbers a chart can draw, from one reading.
 function seriesNow(n: MetricsNow): Record<string, number> {
@@ -173,7 +182,7 @@ export class StatsStore {
     let ok = false
     try {
       const sections = this.sections
-      const n = await this.host.call<MetricsNow>('statsNow', { query: { sections: sections.join(',') } })
+      const n = await answered(this.host.call<MetricsNow>('statsNow', { query: { sections: sections.join(',') } }), QUIET)
       if (gen !== this.generation) return
       this.setStream('live')
       this.attempt = 0
