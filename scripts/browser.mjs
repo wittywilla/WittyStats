@@ -195,10 +195,10 @@ try {
   const [csv, json] = JSON.parse(await run('JSON.stringify(window.__saved)'))
   assert.match(csv.name, /^wittystats-memory-\d{4}-\d\d-\d\d-\d\d-\d\d\.csv$/)
   assert.equal(csv.type, 'text/csv; charset=utf-8')
-  assert.ok(csv.text.startsWith('\ufeff') && csv.text.includes('\r\n'), 'a CSV with a byte order mark and its own line ends')
+  assert.ok(csv.data.startsWith('\ufeff') && csv.data.includes('\r\n'), 'a CSV with a byte order mark and its own line ends')
   assert.match(json.name, /\.json$/)
   assert.equal(json.type, 'application/json')
-  assert.equal(JSON.parse(json.text).title, 'Memory')
+  assert.equal(JSON.parse(json.data).title, 'Memory')
   await run("document.querySelector('.wst-dialog [data-wst-act=done]').click()", view)
   await until('the details close', () => run("!document.querySelector('.wst-dialog')", view))
 

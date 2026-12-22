@@ -215,5 +215,5 @@ test('the file goes to the app as it was made, and what the app says comes back'
   const f = makeExport('csv', 'cpu', 'Processor', buildView('cpu', ctx(), true).view.tables, new Date(0))
   assert.deepEqual(await host.save(f.name, f.type, f.text), { saved: true })
   assert.deepEqual(await host.save(f.name, f.type, f.text), { saved: false }, 'a person who cancels is told so')
-  assert.deepEqual(seen[0], [f.name, f.type, f.text])
+  assert.deepEqual(seen[0], [{ name: f.name, type: f.type, data: f.text }])
 })
