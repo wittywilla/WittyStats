@@ -4,7 +4,7 @@
 //! What the module asks of the server: always as the person asking.
 
 use serde_json::Value;
-use std::{collections::BTreeMap, future::Future};
+use std::future::Future;
 use witty::{
     Cx, Problem,
     host::{
@@ -24,8 +24,6 @@ pub trait Server: Send + Sync {
     fn drives(&self) -> impl Future<Output = Result<StatsDrives, Problem>> + Send;
     /// The report.
     fn report(&self) -> impl Future<Output = Result<StatsReport, Problem>> + Send;
-    /// What the person has set for themselves, with the defaults filled in.
-    fn my_settings(&self) -> impl Future<Output = Result<BTreeMap<String, Value>, Problem>> + Send;
     /// What the module keeps under a key, if anything.
     fn stored(&self, key: &str) -> impl Future<Output = Result<Option<Value>, Problem>> + Send;
     /// Keeps something under a key.
@@ -56,10 +54,6 @@ impl Server for CxServer<'_> {
 
     async fn report(&self) -> Result<StatsReport, Problem> {
         self.0.host().get_stats_report().await
-    }
-
-    async fn my_settings(&self) -> Result<BTreeMap<String, Value>, Problem> {
-        Ok(self.0.host().get_settings().await?.person)
     }
 
     async fn stored(&self, key: &str) -> Result<Option<Value>, Problem> {

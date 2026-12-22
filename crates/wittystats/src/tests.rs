@@ -80,10 +80,6 @@ impl Server for Fake {
         Ok(StatsReport { generated_at: 9, ..Default::default() })
     }
 
-    async fn my_settings(&self) -> Result<BTreeMap<String, Value>, Problem> {
-        Ok(BTreeMap::from([("openOn".into(), json!("last")), ("live".into(), json!(true))]))
-    }
-
     async fn stored(&self, key: &str) -> Result<Option<Value>, Problem> {
         Ok(self.store.lock().unwrap().get(key).cloned())
     }
@@ -155,12 +151,6 @@ async fn what_the_server_refuses_is_refused_the_same_way() {
     assert_eq!(want(routes::do_now(&s, NowQuery::default()).await.unwrap_err()), (403, "WM4007".into()));
     assert_eq!(want(routes::do_drives(&s).await.unwrap_err()), (403, "WM4007".into()));
     assert_eq!(want(routes::do_report(&s).await.unwrap_err()), (403, "WM4007".into()));
-}
-
-#[tokio::test]
-async fn a_persons_settings_are_the_values_the_page_reads() {
-    let s = Fake::as_person(1);
-    assert_eq!(routes::do_settings(&s).await.unwrap().0, json!({"values": {"openOn": "last", "live": true}}));
 }
 
 #[tokio::test]
@@ -315,7 +305,6 @@ fn manifest_matches_the_program() {
         seen,
         [
             "get /layouts getLayouts",
-            "get /settings mySettings",
             "get /stats statsCatalog",
             "get /stats/drives statsDrives",
             "get /stats/history statsHistory",

@@ -62,7 +62,7 @@ test('every route the page calls is one api.json documents, for a signed-in pers
     const text = read(`src/${f}`)
     for (const m of text.matchAll(/\.call(?:<[^()]*>)?\(\s*'(\w+)'(?:,\s*\{([^}]*)\})?/g)) used.set(m[1], (used.get(m[1]) ?? '') + (m[2] ?? ''))
   }
-  assert.deepEqual([...used.keys()].sort(), ['getLayouts', 'mySettings', 'putLayouts', 'statsCatalog', 'statsDrives', 'statsHistory', 'statsNow', 'statsReport'])
+  assert.deepEqual([...used.keys()].sort(), ['getLayouts', 'putLayouts', 'statsCatalog', 'statsDrives', 'statsHistory', 'statsNow', 'statsReport'])
   // History and drives are the whole machine's, which only an administrator has.
   for (const name of used.keys()) assert.equal(documented.get(name)?.op['x-witty-auth'], ['statsHistory', 'statsDrives'].includes(name) ? 'admin' : 'user', name)
   const params = (id) => (documented.get(id).op.parameters ?? []).map((p) => p.name)
@@ -101,6 +101,7 @@ test('the settings the page reads are the ones settings.json declares, each for 
   const settings = JSON.parse(read('settings.json'))
   const props = Object.keys(settings.properties)
   const text = read('src/settings.ts')
+  assert.match(read('src/host.ts'), /b\.settings\.get\(\)/, 'read through the bridge, not a route of the module')
   for (const k of props) assert.match(text, new RegExp(`\\b${k}\\b`), `${k} is read`)
   for (const k of props) assert.equal(settings.properties[k]['x-witty-scope'], 'person', k)
   assert.ok(!props.includes('statsViewers'), 'who may see statistics is the server’s own setting')

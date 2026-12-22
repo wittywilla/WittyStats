@@ -157,28 +157,6 @@
         }
       }
     },
-    "/settings": {
-      "get": {
-        "operationId": "mySettings",
-        "summary": "What this person has set for themselves: time range, show as, live numbers.",
-        "x-witty-auth": "user",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MySettings"
-                }
-              }
-            }
-          },
-          "403": {
-            "$ref": "#/components/responses/Problem"
-          }
-        }
-      }
-    },
     "/layouts": {
       "get": {
         "operationId": "getLayouts",
@@ -490,28 +468,6 @@
           }
         },
         "description": "As the Host API's StatsReport says."
-      },
-      "MySettings": {
-        "type": "object",
-        "required": [
-          "values"
-        ],
-        "properties": {
-          "values": {
-            "type": "object",
-            "properties": {
-              "openOn": {
-                "type": "string"
-              },
-              "view": {
-                "type": "string"
-              },
-              "live": {
-                "type": "boolean"
-              }
-            }
-          }
-        }
       },
       "Layouts": {
         "type": "object",

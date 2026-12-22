@@ -8,6 +8,7 @@ export type Bridge = {
   hello: { person: { admin: boolean }; theme?: unknown }
   call: (operation: string, args?: { query?: Record<string, string | number | boolean>; body?: unknown }) => Promise<unknown>
   save: (name: string, type: string, text: string) => Promise<{ saved: boolean }>
+  settings: { get: () => Promise<unknown> }
 }
 
 export function hostOf(b: Bridge): Host {
@@ -15,6 +16,7 @@ export function hostOf(b: Bridge): Host {
     call: <T,>(operation: string, args?: { query?: Record<string, string | number | boolean>; body?: unknown }) => b.call(operation, args) as Promise<T>,
     user: { admin: !!b.hello.person.admin },
     save: (name, type, text) => b.save(name, type, text),
+    settings: () => b.settings.get(),
   }
 }
 

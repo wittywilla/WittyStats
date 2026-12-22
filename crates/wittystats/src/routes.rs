@@ -63,11 +63,6 @@ pub async fn do_report<S: Server>(s: &S) -> Result<Json<StatsReport>, Problem> {
     s.report().await.map(Json)
 }
 
-/// GET /settings: what this person has set for themselves.
-pub async fn do_settings<S: Server>(s: &S) -> Result<Json<Value>, Problem> {
-    Ok(Json(json!({ "values": s.my_settings().await? })))
-}
-
 fn whose<S: Server>(s: &S) -> Result<String, Problem> {
     s.person().map(layouts::key).ok_or_else(|| Problem::new(403, "WM4003", "No person", "layouts are a person's own"))
 }
@@ -100,9 +95,6 @@ async fn drives(cx: Cx) -> Result<Json<StatsDrives>, Problem> {
 async fn report(cx: Cx) -> Result<Json<StatsReport>, Problem> {
     do_report(&CxServer(&cx)).await
 }
-async fn settings(cx: Cx) -> Result<Json<Value>, Problem> {
-    do_settings(&CxServer(&cx)).await
-}
 async fn get_layouts(cx: Cx) -> Result<Json<Value>, Problem> {
     do_get_layouts(&CxServer(&cx)).await
 }
@@ -118,6 +110,5 @@ pub fn router() -> Router {
         .route("/stats/history", get(history))
         .route("/stats/drives", get(drives))
         .route("/stats/report", get(report))
-        .route("/settings", get(settings))
         .route("/layouts", get(get_layouts).put(put_layouts))
 }

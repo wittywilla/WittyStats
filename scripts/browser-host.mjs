@@ -32,6 +32,7 @@ const answers = {
     return j
   },
   save: (p) => { window.__saved.push(p); return { saved: true } },
+  'settings.get': () => ({ values: { openOn: 'last', view: 'last', live: true } }),
   navigate: () => ({}), play: () => ({}), notify: () => ({}), resize: () => ({}), close: () => ({}), theme: () => ({ mode: 'dark', tokens: {} }),
 }
 frame.addEventListener('load', () => {
@@ -106,7 +107,6 @@ export function fixtures(module) {
         case 'statsDrives': return full ? json({ drives: [{ mount: '/', checked: true, lines: ['PASSED'] }] }) : denied('Only for administrators')
         case 'statsReport':
           return json({ generatedAt: Math.floor(Date.now() / 1000), libraries: [{ id: 1, name: 'Films', type: 'movies', items: 120, bytes: 40 * GB, missing: 0 }], byType: [], codecs: [{ name: 'h264', items: 90, bytes: 900 * GB }], resolutions: [{ name: '1080p', items: 70, bytes: 800 * GB }], mostWatched: [{ itemId: 1, title: 'Sample film one', seconds: 36000, people: 3 }], ...(full && { database: { bytes: 9e7, walBytes: 4e6 } }) })
-        case 'mySettings': return json({ values: { openOn: 'last', view: 'last', live: true } })
         case 'getLayouts': return json(store.get(url.searchParams.get('person')) ?? {})
         case 'putLayouts': store.set(url.searchParams.get('person'), b); return json({ saved: true })
         default: return json({ title: `no route ${op[1]}`, status: 404, code: 'WM3001' }, 404)

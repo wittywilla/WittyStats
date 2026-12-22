@@ -39,7 +39,7 @@ export function StatsPage({ host }: { host: Host }) {
     store.reopen()
     void store.loadCatalog()
     // If the settings can't be read, or don't come in time, the dashboard opens as it was left.
-    within(Promise.resolve().then(() => host.call('mySettings'))).then((a) => { if (!gone) setSettings(readSettings(a)) }).catch(() => { if (!gone) setSettings(DEFAULT_STATS_SETTINGS) })
+    within(Promise.resolve().then(() => host.settings())).then((a) => { if (!gone) setSettings(readSettings(a)) }).catch(() => { if (!gone) setSettings(DEFAULT_STATS_SETTINGS) })
     within(Promise.resolve().then(() => host.call('getLayouts'))).then((raw) => { if (!gone) setSavedState(parseSaved(raw, !host.user.admin)) }).catch(() => { if (!gone) setSavedState(stock(!host.user.admin)) })
     return () => { gone = true; off(); store.close() }
   }, [store, host])

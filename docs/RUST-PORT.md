@@ -26,7 +26,7 @@ What changed in the port, which old test became which new test, what each row of
 | `data.test.mjs`: the three frame-reader tests (frames whole, split character, Windows line ends) | **gone with the stream**: there are no server-sent events now. Replaced by `tests/store.test.mjs` |
 | `data.test.mjs`: the wait before trying again grows | `tests/store.test.mjs`: the wait before trying again grows, to a limit |
 | `tests/exports.test.mjs`, `tests/format.test.mjs`, `tests/layout.test.mjs` | unchanged |
-| `tests/settings.test.mjs` | unchanged (`src/settings.ts` still reads what `mySettings` gives) |
+| `tests/settings.test.mjs` | `src/settings.ts` reads what `witty.settings.get` gives; there is no settings route (the server answers `settings/` itself) |
 | the layout store tests in `layout.test.mjs` (limits, stock, damaged store) | also proven on the Rust side that now keeps them: `crates/wittystats/src/tests.rs` |
 
 New:
@@ -41,7 +41,7 @@ New:
   right auth; the page makes no request of its own; saves use the bridge with names and types it accepts;
   settings match `settings.json`; and, with `WITTY` set to a build with the `screens` command,
   `screens.json` passes `screens check --strict`.
-- `cargo test` (12): the routes pass the answers on and refuse the way the server does; layouts are each
+- `cargo test` (11): the routes pass the answers on and refuse the way the server does; layouts are each
   person's own, held to their limits (8, 40 characters, 200 widgets, 10 KB, no extra keys); what does not
   fit is not kept; the manifest matches the program; the settings are the person's own and
   `statsViewers` is not among them; the page has a view and something for apps with none.

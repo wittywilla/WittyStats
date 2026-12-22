@@ -8,6 +8,8 @@
 export type Host = {
   call: <T = unknown>(operation: string, args?: { query?: Record<string, string | number | boolean>; body?: unknown }) => Promise<T>
   user: { admin: boolean }
+  /** What this person has set for themselves (settings.json): `{ values }`, defaults filled in. */
+  settings: () => Promise<unknown>
   /** Saves a file made here, for the person looking: a view's frame can't download. */
   save: (name: string, type: string, text: string) => Promise<{ saved: boolean }>
 }
