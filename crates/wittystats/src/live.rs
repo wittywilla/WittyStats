@@ -12,6 +12,7 @@ use serde_json::{Value, json};
 use std::{
     collections::{BTreeMap, HashMap},
     sync::{LazyLock, Mutex},
+    time::Duration,
 };
 use witty::{
     Answer, Cx, Problem,
@@ -23,6 +24,8 @@ use witty::{
 pub const NOW: &str = "wittystats.now";
 /// Seconds between readings while all is well.
 const EVERY: i64 = 2;
+/// A reading not answered in this long is given up on, and shown as reconnecting.
+const QUIET: Duration = Duration::from_secs(15);
 /// The longest wait after failures, in seconds.
 const LONGEST: i64 = 30;
 /// The most people remembered; past this the memory starts over.
@@ -138,17 +141,18 @@ pub async fn do_source<S: Server>(s: &S, watching: &Watching) -> Result<SourceAn
         rows.extend(seen.last.as_ref().map(figures).unwrap_or_default());
         return Ok(answer(rows, None));
     }
-    let (state, wait) = match s.now(GetStatsNowParams::default()).await {
-        Ok(n) => {
+    let reading = tokio::time::timeout(QUIET, s.now(GetStatsNowParams::default())).await;
+    let (state, wait) = match reading {
+        Ok(Ok(n)) => {
             seen = Seen { failures: 0, last: Some(n) };
             ("Live", EVERY)
         }
         // Not allowed: nothing is shown and nothing is asked again.
-        Err(p) if p.status == 401 || p.status == 403 => {
+        Ok(Err(p)) if p.status == 401 || p.status == 403 => {
             watching.forget(&person);
             return Ok(SourceAnswer::default());
         }
-        Err(_) => {
+        _ => {
             let wait = retry_wait(seen.failures);
             seen.failures = seen.failures.saturating_add(1);
             ("Reconnecting", wait)

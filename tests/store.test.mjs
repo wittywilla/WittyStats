@@ -176,3 +176,20 @@ test('a person without the whole machine never asks for history or drives', asyn
     assert.deepEqual(calls.map(([o]) => o).filter((o) => o !== 'statsCatalog'), ['statsReport'])
   } finally { store.close(); mock.timers.reset() }
 })
+
+test('a reading that never answers is shown as retrying after 15 seconds, and asked for again', async () => {
+  const { store, calls } = await opened({ statsNow: () => new Promise(() => {}) })
+  try {
+    store.setSections(['cpu'])
+    await settle()
+    mock.timers.tick(14999)
+    await settle()
+    assert.equal(store.stream, 'connecting')
+    mock.timers.tick(1)
+    await settle()
+    assert.equal(store.stream, 'retrying')
+    mock.timers.tick(1000)
+    await settle()
+    assert.equal(nows(calls).length, 2)
+  } finally { store.close(); mock.timers.reset() }
+})
