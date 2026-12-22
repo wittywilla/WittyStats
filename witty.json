@@ -40,6 +40,14 @@
       "main": "wittystats"
     }
   },
+  "events": {
+    "subscribe": [
+      {
+        "type": "user.deleted",
+        "wake": true
+      }
+    ]
+  },
   "routes": "api.json",
   "settings": "settings.json",
   "ui": {

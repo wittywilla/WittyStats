@@ -23,7 +23,7 @@ use witty::{
 /// The server, as one person.
 #[derive(Default)]
 struct Fake {
-    person: Option<i64>,
+    person: Option<String>,
     /// Who may not see anything.
     refuse: bool,
     store: Mutex<BTreeMap<String, Value>>,
@@ -31,8 +31,8 @@ struct Fake {
 }
 
 impl Fake {
-    fn as_person(id: i64) -> Self {
-        Self { person: Some(id), ..Default::default() }
+    fn as_person(id: &str) -> Self {
+        Self { person: Some(id.into()), ..Default::default() }
     }
 
     fn said(&self, what: impl Into<String>) {
@@ -89,8 +89,13 @@ impl Server for Fake {
         Ok(())
     }
 
-    fn person(&self) -> Option<i64> {
-        self.person
+    async fn forget(&self, key: &str) -> Result<(), Problem> {
+        self.store.lock().unwrap().remove(key);
+        Ok(())
+    }
+
+    fn person(&self) -> Option<String> {
+        self.person.clone()
     }
 }
 
@@ -109,7 +114,7 @@ fn stock() -> Value {
 
 #[tokio::test]
 async fn the_statistics_routes_pass_the_servers_answers_on() {
-    let s = Fake::as_person(1);
+    let s = Fake::as_person("1");
     assert!(routes::do_catalog(&s).await.unwrap().0.access.full);
     let now = routes::do_now(&s, NowQuery { sections: Some("cpu,memory".into()) }).await.unwrap().0;
     assert_eq!(now.time, 7);
@@ -137,7 +142,7 @@ async fn the_statistics_routes_pass_the_servers_answers_on() {
 
 #[tokio::test]
 async fn a_history_needs_its_range() {
-    let s = Fake::as_person(1);
+    let s = Fake::as_person("1");
     let e = routes::do_history(&s, HistoryQuery::default()).await.unwrap_err();
     assert_eq!((e.status, e.code.as_str()), (400, "WM3002"));
     assert!(s.asked.lock().unwrap().is_empty(), "the server isn't asked");
@@ -145,7 +150,7 @@ async fn a_history_needs_its_range() {
 
 #[tokio::test]
 async fn what_the_server_refuses_is_refused_the_same_way() {
-    let s = Fake { refuse: true, ..Fake::as_person(2) };
+    let s = Fake { refuse: true, ..Fake::as_person("2") };
     let want = |p: Problem| (p.status, p.code);
     assert_eq!(want(routes::do_catalog(&s).await.unwrap_err()), (403, "WM4007".into()));
     assert_eq!(want(routes::do_now(&s, NowQuery::default()).await.unwrap_err()), (403, "WM4007".into()));
@@ -155,7 +160,7 @@ async fn what_the_server_refuses_is_refused_the_same_way() {
 
 #[tokio::test]
 async fn what_is_saved_comes_back_the_same_and_is_each_persons_own() {
-    let (a, b) = (Fake::as_person(1), Fake::as_person(2));
+    let (a, b) = (Fake::as_person("1"), Fake::as_person("2"));
     assert_eq!(
         routes::do_get_layouts(&a).await.unwrap().0,
         json!({}),
@@ -168,6 +173,21 @@ async fn what_is_saved_comes_back_the_same_and_is_each_persons_own() {
     let two = saved(vec![layout("l1", "My dashboard", &[]), layout("l2", "Machine", &["cpu:4:3:t"])]);
     let _ = routes::do_put_layouts(&a, two.clone()).await.unwrap();
     assert_eq!(routes::do_get_layouts(&a).await.unwrap().0, two, "saving again replaces");
+}
+
+#[tokio::test]
+async fn an_account_that_goes_takes_its_layouts() {
+    let s = Fake::as_person("1");
+    let _ = routes::do_put_layouts(&s, stock()).await.unwrap();
+    for other in [json!({}), json!({"user": ""}), json!({"user": 1}), json!({"user": "10"})] {
+        routes::do_user_deleted(&s, &other).await.unwrap();
+    }
+    assert_eq!(routes::do_get_layouts(&s).await.unwrap().0, stock(), "someone else went");
+    for _ in 0..2 {
+        routes::do_user_deleted(&s, &json!({"user": "1"})).await.unwrap();
+    }
+    assert!(s.store.lock().unwrap().is_empty());
+    assert_eq!(file("witty.json")["events"]["subscribe"], json!([{"type": "user.deleted", "wake": true}]));
 }
 
 #[tokio::test]
@@ -267,7 +287,7 @@ fn layouts_are_held_to_their_limits() {
 
 #[tokio::test]
 async fn what_does_not_fit_is_not_kept() {
-    let s = Fake::as_person(1);
+    let s = Fake::as_person("1");
     let _ = routes::do_put_layouts(&s, stock()).await.unwrap();
     let e = routes::do_put_layouts(&s, json!({"v": 1})).await.unwrap_err();
     assert_eq!((e.status, e.code.as_str()), (400, "WM3002"));

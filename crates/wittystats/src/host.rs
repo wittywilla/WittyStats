@@ -28,8 +28,10 @@ pub trait Server: Send + Sync {
     fn stored(&self, key: &str) -> impl Future<Output = Result<Option<Value>, Problem>> + Send;
     /// Keeps something under a key.
     fn store(&self, key: &str, value: Value) -> impl Future<Output = Result<(), Problem>> + Send;
+    /// Forgets what is kept under a key; nothing there is as good.
+    fn forget(&self, key: &str) -> impl Future<Output = Result<(), Problem>> + Send;
     /// Who is asking.
-    fn person(&self) -> Option<i64>;
+    fn person(&self) -> Option<String>;
 }
 
 /// The server, from inside a route.
@@ -68,7 +70,14 @@ impl Server for CxServer<'_> {
         self.0.host().put_store(key, &PutStoreParams::default(), &StorePut { value }).await.map(drop)
     }
 
-    fn person(&self) -> Option<i64> {
-        self.0.person().map(|p| p.id)
+    async fn forget(&self, key: &str) -> Result<(), Problem> {
+        match self.0.host().delete_store(key).await {
+            Err(p) if p.status != 404 => Err(p),
+            _ => Ok(()),
+        }
+    }
+
+    fn person(&self) -> Option<String> {
+        self.0.person().map(|p| p.id.clone())
     }
 }

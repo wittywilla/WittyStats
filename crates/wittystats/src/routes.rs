@@ -64,7 +64,7 @@ pub async fn do_report<S: Server>(s: &S) -> Result<Json<StatsReport>, Problem> {
 }
 
 fn whose<S: Server>(s: &S) -> Result<String, Problem> {
-    s.person().map(layouts::key).ok_or_else(|| Problem::new(403, "WM4003", "No person", "layouts are a person's own"))
+    s.person().map(|p| layouts::key(&p)).ok_or_else(|| Problem::new(403, "WM4003", "No person", "layouts are a person's own"))
 }
 
 /// GET /layouts: this person's layouts as they were saved, or an empty object when none were.
@@ -78,6 +78,19 @@ pub async fn do_put_layouts<S: Server>(s: &S, body: Value) -> Result<Json<Value>
     layouts::check(&body)?;
     s.store(&key, body).await?;
     Ok(Json(json!({ "saved": true })))
+}
+
+/// `user.deleted`: forgets that person's layouts.
+pub async fn do_user_deleted<S: Server>(s: &S, data: &Value) -> Result<(), Problem> {
+    match data["user"].as_str().filter(|u| !u.is_empty()) {
+        Some(user) => s.forget(&layouts::key(user)).await,
+        None => Ok(()),
+    }
+}
+
+/// The server's `user.deleted` event.
+pub async fn user_deleted(cx: Cx, e: witty::module::Event) -> Result<(), Problem> {
+    do_user_deleted(&CxServer(&cx), &json!(e.data)).await
 }
 
 async fn catalog(cx: Cx) -> Result<Json<StatsCatalog>, Problem> {

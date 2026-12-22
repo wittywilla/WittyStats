@@ -24,7 +24,7 @@ pub const MAX_WIDGETS: usize = 200;
 pub const MAX_WIDGET: usize = 64;
 
 /// Where a person's layouts are kept.
-pub fn key(person: i64) -> String {
+pub fn key(person: &str) -> String {
     format!("layouts/{person}")
 }
 
