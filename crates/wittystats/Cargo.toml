@@ -1,0 +1,18 @@
+[package]
+name = "wittystats"
+description = "WittyStats, a module for WittyMediaServer: a statistics page you arrange yourself. It passes the server's statistics on to the page and keeps each person's layouts."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt", "sync"] }
+witty = { git = "https://github.com/wittywilla/WittyModule", rev = "86125d3c35e99d0511fd0cd207973772d66d908d" }
+
+[lints]
+workspace = true

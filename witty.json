@@ -1,0 +1,65 @@
+{
+  "$schema": "https://schemas.wittymediaserver.com/module/7/manifest.json",
+  "id": "wittystats",
+  "name": "WittyStats",
+  "version": "0.5.0",
+  "publisher": "wittywilla",
+  "license": "AGPL-3.0-or-later",
+  "repo": "wittywilla/WittyStats",
+  "status": "stable",
+  "api": "7",
+  "server": ">=0.10.0-alpha",
+  "summary": "A statistics page you arrange yourself: the machine, streams, libraries and history, as charts or tables, with exports.",
+  "description": "docs/description.md",
+  "categories": [
+    "system"
+  ],
+  "permissions": [
+    {
+      "capability": "stats.read",
+      "why": "Reads the server's statistics for the person looking: the machine, streams, libraries and history. Each person sees only what the server's owner lets them see."
+    },
+    {
+      "capability": "store",
+      "why": "Keeps each person's named layouts, up to 8, as the page saves them."
+    }
+  ],
+  "processes": {
+    "main": {
+      "run": "on-demand",
+      "idleStop": "2m",
+      "limits": {
+        "memory": "24MB",
+        "cpu": 0.25
+      }
+    }
+  },
+  "build": {
+    "main": {
+      "kind": "rust",
+      "main": "wittystats"
+    }
+  },
+  "events": {
+    "subscribe": [
+      {
+        "type": "user.deleted",
+        "wake": true
+      }
+    ]
+  },
+  "routes": "api.json",
+  "settings": "settings.json",
+  "ui": {
+    "documents": [
+      "screens.json"
+    ]
+  },
+  "views": {
+    "stats": {
+      "root": "web/dist/stats",
+      "title": "Statistics",
+      "fallback": false
+    }
+  }
+}

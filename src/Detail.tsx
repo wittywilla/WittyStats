@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 WittyWilla and contributors
 import { useEffect } from 'react'
-import { fileName, tablesToCsv, tablesToJson } from './exports.ts'
-import { Btn, Dialog, saveFile } from './parts.tsx'
+import { makeExport } from './exports.ts'
+import { Btn, Dialog } from './parts.tsx'
 import type { StatsStore } from './store.ts'
 import { rangeName, rangeWords, seriesFor } from './views.ts'
 import { Body, useWidgetView } from './Widget.tsx'
@@ -11,7 +11,7 @@ import type { WidgetDef } from './widgets.ts'
 // The advanced view of one widget: more series, every row, and files of what's shown. Its table
 // updates at most every five seconds, as a long one is a lot to redraw and hard to read while
 // it moves.
-export function Detail({ def, store, range, ranges, onRange, onClose, onAnnounce }: { def: WidgetDef; store: StatsStore; range: string; ranges: string[]; onRange: (r: string) => void; onClose: () => void; onAnnounce: (s: string) => void }) {
+export function Detail({ def, store, range, ranges, onRange, onClose, onAnnounce, onSave }: { def: WidgetDef; store: StatsStore; onSave: (name: string, type: string, text: string) => Promise<{ saved: boolean }>; range: string; ranges: string[]; onRange: (r: string) => void; onClose: () => void; onAnnounce: (s: string) => void }) {
   const prep = useWidgetView(store, def, range, true, true, 5000)
   const usesHistory = seriesFor(def, true).length > 0 && (store.catalog?.series.length ?? 0) > 0
   useEffect(() => { store.ensure() }, [store, range])
@@ -20,10 +20,11 @@ export function Detail({ def, store, range, ranges, onRange, onClose, onAnnounce
   const save = (kind: 'csv' | 'json') => {
     if (!tables.length) { onAnnounce('There’s nothing to export yet.'); return }
     const at = new Date()
-    const name = fileName(def.id, kind, at)
-    if (kind === 'csv') saveFile(name, 'text/csv;charset=utf-8', tablesToCsv(tables))
-    else saveFile(name, 'application/json', tablesToJson(def.title, tables, at, usesHistory ? rangeWords(range) : undefined))
-    onAnnounce(`${name} saved.`)
+    // The file is made here, from what is on screen, and the app saves it: this page can't download.
+    const file = makeExport(kind, def.id, def.title, tables, at, usesHistory ? rangeWords(range) : undefined)
+    const name = file.name
+    const made = onSave(file.name, file.type, file.text)
+    made.then((r) => onAnnounce(r.saved ? `${name} saved.` : `${name} wasn’t saved.`), () => onAnnounce(`${name} couldn’t be saved.`))
   }
   return (
     <Dialog wide title={def.title} onClose={onClose}

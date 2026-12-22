@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "openOn": {
+      "type": "string",
+      "title": "Time range",
+      "description": "The time range the statistics page opens with. The one used last by default.",
+      "default": "last",
+      "x-witty-scope": "person",
+      "oneOf": [
+        {
+          "const": "last",
+          "title": "The one I used last"
+        },
+        {
+          "const": "15m",
+          "title": "15 min"
+        },
+        {
+          "const": "1h",
+          "title": "1 hr"
+        },
+        {
+          "const": "6h",
+          "title": "6 hr"
+        },
+        {
+          "const": "24h",
+          "title": "24 hr"
+        },
+        {
+          "const": "7d",
+          "title": "7 days"
+        },
+        {
+          "const": "30d",
+          "title": "30 days"
+        },
+        {
+          "const": "90d",
+          "title": "90 days"
+        }
+      ]
+    },
+    "view": {
+      "type": "string",
+      "title": "Show as",
+      "description": "How every widget opens: as I left it, as charts or as tables.",
+      "default": "last",
+      "x-witty-scope": "person",
+      "oneOf": [
+        {
+          "const": "last",
+          "title": "As I left it"
+        },
+        {
+          "const": "chart",
+          "title": "Charts"
+        },
+        {
+          "const": "table",
+          "title": "Tables"
+        }
+      ]
+    },
+    "live": {
+      "type": "boolean",
+      "title": "Live numbers",
+      "description": "On: the page keeps its numbers up to date while it is showing. Off: it opens paused, and Resume starts them.",
+      "default": true,
+      "x-witty-scope": "person"
+    }
+  }
+}

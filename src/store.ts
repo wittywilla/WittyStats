@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 WittyWilla and contributors
 // Everything received from the server, and the rules for how little to ask for it:
-// - the stream is open only while the page is showing and not paused, and only for the
-//   sections of widgets on this layout. It's what keeps the server's sampler going;
+// - the live numbers are asked for (statsNow) every two seconds only while the page is showing and
+//   not paused, and only for the sections of widgets on this layout. Nobody looking means no
+//   asking, which is what lets the server idle. There is no stream in the Host API;
 // - the report and histories are fetched only when a widget on screen needs them, and each no
-//   more than once a minute. Live numbers are never polled.
-import { FrameReader, retryWait } from './frames.ts'
+//   more than once a minute.
 import type { Catalog, DriveHealth, History, Host, MetricsNow, Report } from './types.ts'
 import type { HistoryState, SeriesData } from './views.ts'
 
@@ -14,10 +14,14 @@ export type Slice = 'catalog' | 'now' | 'report' | 'history' | 'stream'
 
 const MINUTE = 60000
 const DRIVES_EVERY = 10 * MINUTE
-const WATCHDOG = 15000 // a reading comes every two seconds, so this long means it has gone quiet
+const EVERY = 2000 // between readings; the catalogue's everySec can only make it longer
 const KEEP = 150 // five minutes of readings, for the end of a chart
 
-const statusOf = (e: unknown) => (e as { status?: number } | null)?.status
+/** The HTTP status of a failed call: the bridge's error carries the problem the module answered with. */
+export const statusOf = (e: unknown) => (e as { problem?: { status?: number } } | null)?.problem?.status
+
+/** How long before trying again: it grows, up to half a minute, so a server having a bad time isn't pestered. */
+export const retryWait = (attempt: number) => Math.min(30000, 1000 * 2 ** Math.min(attempt, 5))
 
 // The numbers a chart can draw, from one reading.
 function seriesNow(n: MetricsNow): Record<string, number> {
@@ -67,9 +71,9 @@ export class StatsStore {
   private visible = typeof document === 'undefined' || document.visibilityState !== 'hidden'
   private paused = false
   private closed = false
-  private ctl: AbortController | null = null
+  private polling = false // a reading is on its way
+  private generation = 0 // which run of polling is current: an answer from an older one is dropped
   private retry: ReturnType<typeof setTimeout> | null = null
-  private watchdog: ReturnType<typeof setTimeout> | null = null
   private tick: ReturnType<typeof setTimeout> | null = null
   private attempt = 0
   private tail = new Map<string, { t: number[]; v: number[] }>()
@@ -92,7 +96,7 @@ export class StatsStore {
 
   async loadCatalog() {
     try {
-      this.catalog = await this.host.request<Catalog>('GET', '/system/metrics')
+      this.catalog = await this.host.call<Catalog>('statsCatalog')
       this.catalogError = null
     } catch (e) {
       this.catalogError = (e as Error).message || 'The statistics couldn’t be loaded.'
@@ -100,7 +104,7 @@ export class StatsStore {
     this.emit('catalog')
   }
 
-  // ------------------------------------------------------------ the stream
+  // ------------------------------------------------------------ the live numbers
 
   setSections(list: string[]) {
     if (list.join() === this.sections.join()) return
@@ -142,15 +146,9 @@ export class StatsStore {
   }
 
   private closeStream() {
-    this.ctl?.abort()
-    this.ctl = null
+    this.generation++
+    this.polling = false
     if (this.retry) { clearTimeout(this.retry); this.retry = null }
-    if (this.watchdog) { clearTimeout(this.watchdog); this.watchdog = null }
-  }
-
-  private pet(ctl: AbortController) {
-    if (this.watchdog) clearTimeout(this.watchdog)
-    this.watchdog = setTimeout(() => ctl.abort(), WATCHDOG)
   }
 
   private openStream() {
@@ -158,61 +156,61 @@ export class StatsStore {
     if (this.closed || !this.catalog?.access.visible || !this.sections.length) return
     if (!this.visible) { this.setStream('hidden'); return }
     if (this.paused) { this.setStream('paused'); return }
-    const ctl = new AbortController()
-    this.ctl = ctl
     this.run = 0
     this.setStream(this.samples ? 'retrying' : 'connecting')
-    void this.read(ctl)
+    void this.poll(this.generation)
   }
 
-  private async read(ctl: AbortController) {
+  private later(gen: number, ms: number) {
+    this.retry = setTimeout(() => { this.retry = null; if (gen === this.generation) void this.poll(gen) }, ms)
+  }
+
+  private async poll(gen: number) {
+    if (this.polling) return
+    this.polling = true
+    const started = Date.now()
     let refused = false
+    let ok = false
     try {
-      const headers: Record<string, string> = {}
-      const tok = this.host.token?.()
-      if (tok) headers.Authorization = 'Bearer ' + tok
-      const res = await fetch((this.host.base?.() ?? '') + '/api/system/metrics/stream?sections=' + this.sections.join(','), { headers, credentials: 'same-origin', signal: ctl.signal })
-      if (res.status === 401 || res.status === 403) { refused = true; throw new Error('refused') }
-      if (!res.ok || !res.body) throw new Error('no stream')
-      const reader = res.body.getReader()
-      const frames = new FrameReader()
-      this.pet(ctl)
+      const sections = this.sections
+      const n = await this.host.call<MetricsNow>('statsNow', { query: { sections: sections.join(',') } })
+      if (gen !== this.generation) return
       this.setStream('live')
       this.attempt = 0
-      for (;;) {
-        const { value, done } = await reader.read()
-        if (done) break
-        this.pet(ctl)
-        for (const f of frames.push(value)) {
-          if (f.event !== 'sample') continue
-          try { this.takeSample(JSON.parse(f.data) as MetricsNow) } catch { /* a bad frame is only a missed reading */ }
-        }
-      }
-    } catch { /* a gone connection is handled below, the same as an ended one */ }
-    if (ctl !== this.ctl) return // closed on purpose, or replaced by a newer one
-    if (this.watchdog) { clearTimeout(this.watchdog); this.watchdog = null }
-    this.ctl = null
+      this.takeSample(n, sections)
+      ok = true
+    } catch (e) {
+      refused = statusOf(e) === 401 || statusOf(e) === 403
+    } finally {
+      if (gen === this.generation) this.polling = false
+    }
+    if (gen !== this.generation) return // closed on purpose, or replaced by a newer run
+    if (ok) {
+      const every = Math.max(EVERY, (this.catalog?.everySec ?? 2) * 1000)
+      this.later(gen, Math.max(0, every - (Date.now() - started)))
+      return
+    }
     if (refused) {
       // Told no, perhaps because the owner changed who may look: ask what's allowed now.
       this.denied = true
       this.setStream('off')
       await this.loadCatalog()
-      if (this.catalog?.access.visible && !this.closed && !this.ctl) this.retry = setTimeout(() => { this.retry = null; this.openStream() }, retryWait(this.attempt++))
+      if (gen === this.generation && this.catalog?.access.visible && !this.closed) this.later(gen, retryWait(this.attempt++))
       return
     }
     this.setStream('retrying')
-    this.retry = setTimeout(() => { this.retry = null; this.openStream() }, retryWait(this.attempt++))
+    this.later(gen, retryWait(this.attempt++))
   }
 
-  private takeSample(n: MetricsNow) {
+  private takeSample(n: MetricsNow, sections: string[]) {
     this.now = n
-    this.nowSections = this.sections
+    this.nowSections = sections
     this.samples++
     this.run++
     const vals = seriesNow(n)
     // Left out of an answer when there are none, which is a real zero if it was asked for.
-    if (this.sections.includes('streams')) vals.streams = n.streams?.length ?? 0
-    if (this.sections.includes('games')) vals.games = n.games?.length ?? 0
+    if (sections.includes('streams')) vals.streams = n.streams?.length ?? 0
+    if (sections.includes('games')) vals.games = n.games?.length ?? 0
     for (const k in vals) {
       let row = this.tail.get(k)
       if (!row) { row = { t: [], v: [] }; this.tail.set(k, row) }
@@ -258,7 +256,7 @@ export class StatsStore {
   private ensureDrives() {
     if (!this.catalog?.access.full || this.drivesBusy || Date.now() - this.drivesAt < DRIVES_EVERY) return
     this.drivesBusy = true
-    this.host.request<{ drives: DriveHealth[] }>('GET', '/system/metrics/drives').then((r) => {
+    this.host.call<{ drives: DriveHealth[] }>('statsDrives').then((r) => {
       this.drives = r.drives
       if (this.report) this.report = { ...this.report, drives: r.drives }
       this.drivesAt = Date.now()
@@ -269,7 +267,7 @@ export class StatsStore {
   private ensureReport() {
     if (!this.wantReport || this.reportBusy || Date.now() - this.reportAt < MINUTE) return
     this.reportBusy = true
-    this.host.request<Report>('GET', '/system/metrics/report').then((r) => {
+    this.host.call<Report>('statsReport').then((r) => {
       r.drives = this.drives ?? undefined
       this.report = r
       this.reportError = null
@@ -299,7 +297,7 @@ export class StatsStore {
     const range = this.range
     entry.loading++
     this.emit('history')
-    this.host.request<History>('GET', `/system/metrics/history?range=${encodeURIComponent(range)}&series=${ask.join(',')}`).then((h) => {
+    this.host.call<History>('statsHistory', { query: { range, series: ask.join(',') } }).then((h) => {
       entry.blocks = stale ? [{ at: Date.now(), data: h }] : [...entry.blocks, { at: Date.now(), data: h }]
       entry.error = false
     }).catch(() => {

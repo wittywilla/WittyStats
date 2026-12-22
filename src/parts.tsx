@@ -3,8 +3,8 @@
 import { useEffect, useId, useRef, type KeyboardEvent as ReactKey, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
-// The module's own small parts: it can't import the app's, so it builds on the classes and
-// tokens that are the app's public contract (.btn, .chip, .modal and so on).
+// The module's own small parts. The page runs in a frame of its own, so it brings its classes
+// (.btn, .chip, .modal and so on) in stats.css, drawn from the theme's tokens.
 
 const paths: Record<string, string> = {
   chart: 'M4 20V10h3v10H4Zm6.5 0V4h3v16h-3Zm6.5 0v-7h3v7h-3Z',
@@ -112,19 +112,6 @@ export function Dialog({ title, onClose, children, actions, wide, alert, descrip
     </div>,
     document.body,
   )
-}
-
-// Saves a file made here in the browser. Nothing is asked of the server.
-export function saveFile(name: string, type: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  a.style.display = 'none'
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 10000)
 }
 
 // A TV or a controller moves focus with the arrows, so a chart can't keep them.
