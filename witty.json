@@ -11,6 +11,7 @@
   "server": ">=0.10.0-alpha",
   "summary": "A statistics page you arrange yourself: the machine, streams, libraries and history, as charts or tables, with exports.",
   "description": "docs/description.md",
+  "icon": "icon.svg",
   "categories": [
     "system"
   ],
