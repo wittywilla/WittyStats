@@ -1,51 +1,49 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 /* Copyright (C) 2026 WittyWilla and contributors */
-/* WittyStats. The page runs in a frame of its own, so it brings what the app's pages have: first
-   the theme's tokens with values to fall back on (the app's own replace them, see applyTheme), then
-   the few parts the page uses (buttons, chips, dialogs, tables), then the page. No file, picture or
-   font comes from outside, and there is no inline style in the page. */
+/* WittyStats. The page runs in a frame of its own, so it brings what the app's pages have: the few
+   parts the page uses (buttons, chips, dialogs, tables), then the page. Its ground is clear, so the
+   app's own shows, and every colour, corner and font comes from the look's tokens, which the view
+   bridge sets on :root (VIEWS.md, "The look"). No file, picture or font comes from outside, and there
+   is no inline style in the page. */
 :root {
-  --bg: #121318; --bg-2: #1a1c22; --bg-3: #23262e; --bg-4: #2e323c;
-  --fg: #f1f2f5; --fg-2: #b9bcc6; --fg-3: #8d91a0;
-  --border: rgba(255, 255, 255, .1); --border-strong: rgba(255, 255, 255, .2); --hover: rgba(255, 255, 255, .08);
-  --accent: #8b6cff; --accent-text: #b4a0ff; --accent-fg: #ffffff;
-  --ok: #4cc38a; --warn: #e5a73a; --danger: #ff6b6b;
+  /* For the moment before the bridge answers: the browser's own colours. */
+  --surface: Canvas; --surface-raised: Canvas; --field: Canvas; --text: CanvasText; --text-muted: CanvasText;
+  --accent: CanvasText; --on-accent: Canvas; --border: GrayText; --danger: CanvasText; --focus: CanvasText;
+  --bg: var(--surface); --bg-2: var(--surface-raised); --bg-3: var(--field); --bg-4: color-mix(in srgb, var(--text) 12%, var(--field));
+  --fg: var(--text); --fg-2: var(--text-muted); --fg-3: var(--text-muted);
+  --border-strong: color-mix(in srgb, var(--text) 30%, transparent); --hover: color-mix(in srgb, var(--text) 10%, transparent);
+  --accent-text: color-mix(in srgb, var(--accent) 65%, var(--text)); --accent-fg: var(--on-accent);
+  /* Status colours of its own, drawn towards the text's so they read on a light ground and a dark one. */
+  --ok: color-mix(in srgb, #2f9e68 65%, var(--text)); --warn: color-mix(in srgb, #c07c08 65%, var(--text));
   --sp-1: .25rem; --sp-2: .5rem; --sp-3: .75rem; --sp-4: 1rem; --sp-5: 1.25rem; --sp-6: 1.5rem; --sp-8: 2rem;
   --text-2xs: .6875rem; --text-xs: .75rem; --text-sm: .8125rem; --text-md: .9375rem; --text-lg: 1.125rem; --text-3xl: 2rem;
   --page-title: 1.75rem; --weight-heading: 700; --tracking-display: -.02em; --tracking-heading: -.01em;
   --leading-tight: 1.15; --leading-snug: 1.35;
-  --r-xs: .25rem; --r-sm: .375rem; --r-md: .5rem; --r-lg: .75rem; --r-full: 999px;
+  --r-xs: .25rem; --r-sm: .375rem; --r-md: var(--radius, 8px); --r-lg: var(--radius, 8px); --r-full: 999px;
+  --r-control: var(--control-radius, var(--radius, 8px));
   --control-h: 2.5rem; --control-h-sm: 2rem; --z-sticky: 20;
-  --focus: #ffffff; --focus-width: 2px; --focus-offset: 2px;
-  --ease-standard: cubic-bezier(.2, 0, 0, 1); --e-2: 0 8px 24px rgba(0, 0, 0, .45);
+  --focus-width: 2px; --focus-offset: 2px;
+  --ease-standard: cubic-bezier(.2, 0, 0, 1); --e-2: 0 8px 24px rgba(0, 0, 0, .3);
   color-scheme: dark;
 }
-:root[data-mode=light] {
-  --bg: #f6f6f8; --bg-2: #ffffff; --bg-3: #eceef2; --bg-4: #e1e4ea;
-  --fg: #16181d; --fg-2: #494d59; --fg-3: #6b7080;
-  --border: rgba(0, 0, 0, .12); --border-strong: rgba(0, 0, 0, .24); --hover: rgba(0, 0, 0, .06);
-  --accent: #6a4cf0; --accent-text: #5a3de0; --accent-fg: #ffffff;
-  --ok: #1f8f5c; --warn: #a56a00; --danger: #c93b3b;
-  --focus: #16181d; --e-2: 0 8px 24px rgba(0, 0, 0, .18);
-  color-scheme: light;
-}
-html, body { margin: 0; background: var(--bg); color: var(--fg); font: var(--text-md)/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+:root[data-mode=light] { color-scheme: light; }
+html, body { margin: 0; background: transparent; color: var(--fg); font: var(--text-md)/1.45 var(--font, system-ui, sans-serif); }
 body { padding: var(--sp-4); }
 :focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
-:where(.btn) { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--control-h); padding: 0 var(--sp-4); border-radius: var(--r-md); border: 1px solid var(--border); background: var(--bg-3); color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; }
+:where(.btn) { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--control-h); padding: 0 var(--sp-4); border-radius: var(--r-control); border: 1px solid var(--border); background: var(--bg-3); color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; }
 :where(.btn:hover) { background: var(--bg-4); }
 :where(.btn.primary) { background: var(--accent); border-color: transparent; color: var(--accent-fg); }
 :where(.btn.ghost) { background: transparent; border-color: transparent; }
 :where(.btn.ghost:hover) { background: var(--hover); }
-:where(.btn.danger) { background: var(--danger); border-color: transparent; color: #fff; }
+:where(.btn.danger) { background: var(--danger); border-color: transparent; color: var(--surface); }
 :where(.btn.sm) { min-height: var(--control-h-sm); padding: 0 var(--sp-3); font-size: var(--text-sm); }
 :where(.btn.square) { width: var(--control-h-sm); padding: 0; }
 :where(.chips) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
-:where(.chip) { display: inline-flex; align-items: center; min-height: var(--control-h-sm); padding: 0 var(--sp-3); border-radius: var(--r-full); border: 1px solid var(--border); background: var(--bg-3); color: var(--fg-2); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+:where(.chip) { display: inline-flex; align-items: center; min-height: var(--control-h-sm); padding: 0 var(--sp-3); border-radius: var(--r-control); border: 1px solid var(--border); background: var(--bg-3); color: var(--fg-2); font: inherit; font-size: var(--text-sm); cursor: pointer; }
 :where(.chip:hover) { background: var(--bg-4); }
 :where(.chip.active) { background: var(--accent); border-color: transparent; color: var(--accent-fg); }
-:where(.input) { min-height: var(--control-h-sm); padding: 0 var(--sp-3); border-radius: var(--r-md); border: 1px solid var(--border-strong); background: var(--bg); color: var(--fg); font: inherit; }
-:where(.modal-backdrop) { position: fixed; inset: 0; z-index: calc(var(--z-sticky) + 20); display: grid; place-items: center; padding: var(--sp-4); background: rgba(0, 0, 0, .6); }
+:where(.input) { min-height: var(--control-h-sm); padding: 0 var(--sp-3); border-radius: var(--r-md); border: 1px solid var(--border-strong); background: var(--field); color: var(--fg); font: inherit; }
+:where(.modal-backdrop) { position: fixed; inset: 0; z-index: calc(var(--z-sticky) + 20); display: grid; place-items: center; padding: var(--sp-4); background: color-mix(in srgb, var(--surface) 65%, transparent); }
 :where(.modal) { display: grid; gap: var(--sp-3); width: min(34rem, 100%); max-height: calc(100vh - 2rem); overflow: auto; padding: var(--sp-6); border-radius: var(--r-lg); border: 1px solid var(--border-strong); background: var(--bg-2); color: var(--fg); box-shadow: var(--e-2); }
 :where(.modal .actions) { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
 :where(.ui-table) { border-collapse: collapse; width: 100%; font-size: var(--text-sm); }
@@ -67,9 +65,9 @@ body { padding: var(--sp-4); }
        themes. Some pairs on some themes are in the check's lower band, which is only allowed
        with a second way to tell them apart: each line's end is a different shape, and the
        legend and table say which is which. */
-    --wst-s1: oklch(from var(--accent-text) .57 clamp(.12, c, .2) h);
-    --wst-s2: oklch(from var(--accent-text) .63 clamp(.12, c, .16) calc(h + 140));
-    --wst-s3: oklch(from var(--accent-text) .5 clamp(.12, c, .16) calc(h + 80));
+    --wst-s1: color-mix(in oklab, oklch(from var(--accent-text) .57 clamp(.12, c, .2) h) 75%, var(--fg));
+    --wst-s2: color-mix(in oklab, oklch(from var(--accent-text) .63 clamp(.12, c, .16) calc(h + 140)) 75%, var(--fg));
+    --wst-s3: color-mix(in oklab, oklch(from var(--accent-text) .5 clamp(.12, c, .16) calc(h + 80)) 75%, var(--fg));
   }
 }
 
@@ -308,7 +306,7 @@ body { padding: var(--sp-4); }
 .wst-add { display: grid; gap: var(--sp-4); }
 .wst-add h3 { margin: 0 0 var(--sp-1); color: var(--fg-3); font-size: var(--text-xs); font-weight: 600; }
 .wst-add ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
-.wst-add-item { display: flex; align-items: flex-start; gap: var(--sp-2); width: 100%; min-height: var(--control-h); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-3); color: var(--fg); text-align: left; }
+.wst-add-item { display: flex; align-items: flex-start; gap: var(--sp-2); width: 100%; min-height: var(--control-h); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius, 8px); background: var(--bg-3); color: var(--fg); text-align: left; }
 .wst-add-item:hover { background: var(--bg-4); }
 .wst-add-item span { display: grid; min-width: 0; font-size: var(--text-md); }
 .wst-add-item strong { font-weight: 600; }
@@ -352,7 +350,6 @@ body { padding: var(--sp-4); }
 html.tv-mode { zoom: 1.5; }
 /* Read from across the room: the theme's focus colour between two dark lines, so it shows on any
    surface, a filled chip included. */
-html.tv-mode { --ring-edge: #000; }
-html.tv-mode[data-mode='light'] { --ring-edge: #fff; }
+html.tv-mode { --ring-edge: var(--surface); }
 html.tv-mode :focus { outline: 4px solid var(--focus) !important; outline-offset: 2px !important; box-shadow: 0 0 0 2px var(--ring-edge), 0 0 0 8px var(--ring-edge) !important; }
 html.tv-mode .modal { max-height: calc(66vh - 2rem); }
