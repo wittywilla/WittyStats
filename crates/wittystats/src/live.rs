@@ -20,8 +20,8 @@ use witty::{
     module::{CommandRequest, SourceAnswer, SourceRequest},
 };
 
-/// The source's type.
-pub const NOW: &str = "wittystats.now";
+/// The source, by its short name.
+pub const NOW: &str = "now";
 /// Seconds between readings while all is well.
 const EVERY: i64 = 2;
 /// A reading not answered in this long is given up on, and shown as reconnecting.
