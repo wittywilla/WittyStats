@@ -347,3 +347,8 @@ body { padding: var(--sp-4); }
   .wst-seg, .wst-bar-track i, .wst-meter-track i, .wst-end, .wst-key-line, .wst-key-mark, .wst-key-box { background: CanvasText; forced-color-adjust: none; }
   .wst-meter-track { border: 1px solid CanvasText; }
 }
+
+/* A television: everything half as large again, and a ring that shows from the sofa. */
+html.tv-mode { zoom: 1.5; }
+html.tv-mode :focus-visible { outline: 4px solid var(--focus) !important; box-shadow: 0 0 0 7px var(--accent); }
+html.tv-mode .modal { max-height: calc(66vh - 2rem); }

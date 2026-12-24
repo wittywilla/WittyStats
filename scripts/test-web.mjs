@@ -84,7 +84,7 @@ test('the page reaches nothing but the bridge', () => {
 
 test('src/witty.js is the SDK bridge, which has save, and every file the page makes goes through it', () => {
   const bridge = read('src/witty.js')
-  assert.ok(/params:\s*hello\.params/.test(bridge) && /ask\('save'/.test(bridge), 'a bridge with witty.params and witty.save')
+  assert.ok(/get params\(\)/.test(bridge) && /ask\('save'/.test(bridge), 'a bridge with witty.params and witty.save')
   assert.match(read('src/host.ts'), /b\.save\(/)
   assert.match(read('src/Detail.tsx'), /makeExport\(kind, /)
   assert.match(read('src/Detail.tsx'), /onSave\(file\.name, file\.type, file\.text\)/)
