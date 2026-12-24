@@ -359,7 +359,7 @@ fn the_page_has_a_view_and_something_for_apps_that_have_none() {
     let screens = file("screens.json");
     let page = &screens["pages"][0];
     assert_eq!((page["id"].as_str(), page["kind"].as_str()), (Some("wittystats"), Some("custom")));
-    assert_eq!(page["sections"][0]["component"], "Text", "the page says something even before there are figures");
+    assert_eq!(page["sections"][0]["props"]["ownHeading"], true, "the view draws the one heading");
     let view = page["sections"].as_array().unwrap().last().unwrap();
     assert_eq!((view["component"].as_str(), view["props"]["view"].as_str()), (Some("NativeView"), Some("wittystats.stats")));
     assert!(!view["children"].as_array().unwrap().is_empty(), "a module view needs sections for apps without web views");
