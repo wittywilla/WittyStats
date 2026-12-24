@@ -350,5 +350,9 @@ body { padding: var(--sp-4); }
 
 /* A television: everything half as large again, and a ring that shows from the sofa. */
 html.tv-mode { zoom: 1.5; }
-html.tv-mode :focus-visible { outline: 4px solid var(--focus) !important; box-shadow: 0 0 0 7px var(--accent); }
+/* Read from across the room: the theme's focus colour between two dark lines, so it shows on any
+   surface, a filled chip included. */
+html.tv-mode { --ring-edge: #000; }
+html.tv-mode[data-mode='light'] { --ring-edge: #fff; }
+html.tv-mode :focus { outline: 4px solid var(--focus) !important; outline-offset: 2px !important; box-shadow: 0 0 0 2px var(--ring-edge), 0 0 0 8px var(--ring-edge) !important; }
 html.tv-mode .modal { max-height: calc(66vh - 2rem); }
