@@ -150,7 +150,7 @@ try {
   assert(cards >= 10, `the standard layout draws its widgets (${cards})`)
   await until('the processor shows a number', async () => /Processor[\s\S]*\d+(\.\d+)?\s?%/.test(await text(view)))
   assert.match(await text(view), /Statistics/, 'the page has its title')
-  assert.equal(await run('getComputedStyle(document.body).backgroundColor', view), 'rgb(18, 19, 24)', 'the page brings its own look: the frame has none of the app\u2019s')
+  assert.equal(await run('getComputedStyle(document.body).backgroundColor', view), 'rgba(0, 0, 0, 0)', 'the page\u2019s ground is clear: the app\u2019s shows')
   await shot('dashboard')
 
   // Live numbers: asked for again and again, and the sections are the layout's.

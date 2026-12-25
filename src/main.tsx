@@ -5,6 +5,7 @@
 import { createRoot } from 'react-dom/client'
 import { StatsPage } from './StatsPage.tsx'
 import { applyTheme, hostOf } from './host.ts'
+import { tvMode } from './tv.ts'
 import { connect } from './witty.js'
 import './stats.css'
 
@@ -13,6 +14,9 @@ const root = createRoot(document.getElementById('root') as HTMLElement)
 async function main() {
   const witty = await connect()
   applyTheme(witty.hello.theme)
+  tvMode(witty.hello.device)
+  // A remote gets the controller's larger targets, and charts give the arrows back.
+  if (witty.hello.device === 'tv') document.documentElement.classList.add('using-controller')
   witty.on('theme.changed', (t: unknown) => applyTheme(t))
   root.render(<StatsPage host={hostOf(witty)} />)
 }

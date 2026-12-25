@@ -4,6 +4,10 @@ What changed in WittyStats, newest first.
 
 ## Unreleased
 
+- **The page follows the look.** Its ground is the app's own, and its colours, corners and font are the look's.
+- **On a television** everything is drawn larger and the remote's arrows move between the controls.
+- The page has one heading, with no line of text above the view.
+- **Escape and Back leave the page** when nothing on it uses them.
 - **Live figures on apps with no web view** (televisions, phones): read again every two seconds while showing, with Pause and Resume, and longer waits when the server is having a bad time.
 
 ## 0.5.0
