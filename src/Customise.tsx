@@ -13,12 +13,12 @@ export function CustomiseBar({ saved, canUndo, onPreset, onAdd, onNew, onRename,
   saved: Saved; canUndo: boolean; onPreset: (p: PresetId) => void; onAdd: () => void; onNew: () => void; onRename: () => void; onDelete: () => void; onReset: () => void; onUndo: () => void; onDone: () => void
 }) {
   return (
-    <div className="wst-custom" role="group" aria-label="Customise this screen">
+    <div className="wst-custom" role="group" aria-label="Customize this screen">
       <p className="wst-custom-hint">Each widget has buttons to move, resize or remove it. With a mouse or finger you can also drag its handle.</p>
       <div className="wst-custom-row" data-nav-group>
         <Btn icon="plus" label="Add widgets" act="add" onClick={onAdd}>Add widgets</Btn>
         <Btn icon="undo" label="Undo" act="undo" off={!canUndo} onClick={onUndo}>Undo</Btn>
-        <Btn variant="primary" icon="check" label="Finish customising" act="done-custom" onClick={onDone}>Done</Btn>
+        <Btn variant="primary" icon="check" label="Finish customizing" act="done-custom" onClick={onDone}>Done</Btn>
       </div>
       <div className="wst-custom-row" role="group" aria-label="Start from a preset" data-nav-group>
         <span className="wst-custom-label">Start from</span>

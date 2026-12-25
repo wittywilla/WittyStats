@@ -316,7 +316,7 @@ function Dashboard({ host, store, catalog, initial, live }: { host: Host; store:
         </div>
         <div className="wst-head-actions" data-nav-group>
           {sections.length > 0 && <Btn small variant="ghost" icon={stream === 'paused' ? 'play' : 'pause'} label={stream === 'paused' ? 'Resume live numbers' : 'Pause live numbers'} act="pause" onClick={() => { store.setPaused(!store.isPaused) }}>{stream === 'paused' ? 'Resume' : 'Pause'}</Btn>}
-          <Btn small variant={customising ? undefined : 'ghost'} icon="tune" label="Customise this screen" act="customise" pressed={customising} onClick={() => { focusAfter.current = customising ? '[data-wst-act=customise]' : '[data-wst-act=add]'; setCustomising((c) => !c) }}>Customise</Btn>
+          <Btn small variant={customising ? undefined : 'ghost'} icon="tune" label="Customize this screen" act="customise" pressed={customising} onClick={() => { focusAfter.current = customising ? '[data-wst-act=customise]' : '[data-wst-act=add]'; setCustomising((c) => !c) }}>Customize</Btn>
         </div>
       </header>
 
@@ -342,7 +342,7 @@ function Dashboard({ host, store, catalog, initial, live }: { host: Host; store:
 
       {customising && (
         <CustomiseBar saved={saved} canUndo={undo.length > 0} onPreset={applyPresetTo} onAdd={() => setDialog('add')} onNew={() => setDialog('new')} onRename={() => setDialog('rename')} onDelete={() => { if (saved.layouts.length > 1) setDialog('delete') }} onReset={() => setDialog('reset')} onUndo={undoLast}
-          onDone={() => { focusAfter.current = '[data-wst-act=customise]'; setCustomising(false); say('Finished customising.') }} />
+          onDone={() => { focusAfter.current = '[data-wst-act=customise]'; setCustomising(false); say('Finished customizing.') }} />
       )}
 
       {placed.length === 0
