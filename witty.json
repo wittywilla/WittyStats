@@ -51,6 +51,19 @@
   },
   "routes": "api.json",
   "settings": "settings.json",
+  "extends": {
+    "menus": [
+      {
+        "id": "wittystats",
+        "menu": "account",
+        "label": "Statistics",
+        "icon": "chart",
+        "run": {
+          "page": "wittystats"
+        }
+      }
+    ]
+  },
   "ui": {
     "documents": [
       "screens.json"

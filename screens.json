@@ -131,18 +131,5 @@
         }
       ]
     }
-  ],
-  "navigation": [
-    {
-      "id": "wittystats",
-      "label": "Statistics",
-      "icon": "chart",
-      "type": "page",
-      "page": "wittystats",
-      "placement": {
-        "phone": "more",
-        "tv": "more"
-      }
-    }
   ]
 }
