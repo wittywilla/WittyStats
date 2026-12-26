@@ -9,7 +9,7 @@
   "status": "stable",
   "api": "7",
   "server": ">=0.10.0-alpha",
-  "summary": "A statistics page you arrange yourself: the machine, streams, libraries and history, as charts or tables, with exports.",
+  "summary": "See what your server is doing, in charts and tables you arrange yourself",
   "description": "docs/description.md",
   "icon": "icon.svg",
   "categories": [
@@ -18,11 +18,11 @@
   "permissions": [
     {
       "capability": "stats.read",
-      "why": "Reads the server's statistics for the person looking: the machine, streams, libraries and history. Each person sees only what the server's owner lets them see."
+      "why": "To show you the server's figures: the machine, streams, libraries and history. You see only what the server's owner lets you see."
     },
     {
       "capability": "store",
-      "why": "Keeps each person's named layouts, up to 8, as the page saves them."
+      "why": "To keep up to 8 layouts of your own for the statistics page."
     }
   ],
   "processes": {
