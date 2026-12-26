@@ -4,7 +4,7 @@ What changed in WittyStats, newest first.
 
 ## Unreleased
 
-- **Statistics is in Settings**, and no longer in the main menu.
+- **Statistics is in Settings**, and no longer in the main menu. Its heading stands in line with the other pages there, and someone who may not see the figures is told who can allow it.
 - **The page follows the look.** Its ground is the app's own, and its colors, corners and font are the look's.
 - **On a television** everything is drawn larger and the remote's arrows move between the controls.
 - The page has one heading, with no line of text above the view.
