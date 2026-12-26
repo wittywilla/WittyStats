@@ -60,7 +60,7 @@ export function StatsPage({ host }: { host: Host }) {
     return (
       <div className="wst-page">
         <h1 className="wst-title">Statistics</h1>
-        <p className="wst-state"><Icon name="info" size={16} /> Statistics aren’t available to this account. The server’s owner chooses who can see them, under Settings, Activity.</p>
+        <p className="wst-state"><Icon name="info" size={16} /> Your account can’t see this server’s statistics. An administrator can allow it in Settings, under Activity.</p>
       </div>
     )
   }

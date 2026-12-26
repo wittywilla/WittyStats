@@ -26,7 +26,9 @@
   --ease-standard: cubic-bezier(.2, 0, 0, 1); --e-2: 0 8px 24px rgba(0, 0, 0, .3);
 }
 html, body { margin: 0; background: transparent; color: var(--fg); font: var(--text-md)/1.45 var(--font, system-ui, sans-serif); }
-body { padding: var(--sp-4); }
+/* The page around it has its own margins: only what a focus ring needs, so the heading stands in line with the app's. */
+body { padding: var(--sp-1); }
+html.tv-mode body { padding: var(--sp-4); }
 :focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
 :where(.btn) { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--control-h); padding: 0 var(--sp-4); border-radius: var(--r-control); border: 1px solid var(--border); background: var(--bg-3); color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; }
 :where(.btn:hover) { background: var(--bg-4); }
@@ -141,6 +143,7 @@ body { padding: var(--sp-4); }
 
 .wst-state { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0; color: var(--fg-2); font-size: var(--text-md); line-height: var(--leading-snug); }
 .wst-state p { margin: 0; }
+.wst-title + .wst-state { margin-top: var(--sp-3); }
 .wst-state .wst-icon { color: var(--fg-3); margin-top: 2px; }
 .wst-card-body > .wst-state:only-child { flex: 1; align-items: center; justify-content: center; text-align: left; }
 .wst-state.waiting { align-items: center; }
