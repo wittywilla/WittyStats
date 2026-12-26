@@ -365,8 +365,9 @@ fn the_page_has_a_view_and_something_for_apps_that_have_none() {
     assert!(!view["children"].as_array().unwrap().is_empty(), "a module view needs sections for apps without web views");
     let m = file("witty.json");
     assert!(m["views"].get("stats").is_some(), "the view the page places is one the manifest declares");
-    assert_eq!(screens["navigation"][0]["page"], "wittystats");
-    assert_eq!(screens["navigation"][0]["placement"], json!({"phone": "more", "tv": "more"}));
+    assert!(screens.get("navigation").is_none(), "the page is in Settings, not in the main menu");
+    let entry = &m["extends"]["menus"][0];
+    assert_eq!((entry["menu"].as_str(), entry["run"]["page"].as_str()), (Some("account"), Some("wittystats")));
 }
 
 #[tokio::test]
